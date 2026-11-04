@@ -1,5 +1,5 @@
 [Icon Theme]
-Name=Северное сияние
+Name=Northern Lights
 Comment=Faceted Alpine folders with inherited application icons
 Inherits=Papirus-Dark,Adwaita,hicolor
 Directories=scalable/places,scalable/apps
