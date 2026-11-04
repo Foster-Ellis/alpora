@@ -37,7 +37,7 @@ ColumnLayout {
             spacing: 10
             PanelHeader {
                 title: "My day"
-                subtitle: ClockState.date.toLocaleDateString(Qt.locale("ru_RU"), "dddd, d MMMM")
+                subtitle: ClockState.date.toLocaleDateString(Qt.locale("en_US"), "dddd, MMMM d")
             }
             Rectangle {
                 Layout.fillWidth: true; Layout.fillHeight: true

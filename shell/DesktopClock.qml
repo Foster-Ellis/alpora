@@ -51,7 +51,7 @@ DesktopWidgetCard {
     }
     Text {
         x: 26; y: 23
-        text: root.now.toLocaleDateString(Qt.locale("ru_RU"), "dddd").toUpperCase()
+        text: root.now.toLocaleDateString(Qt.locale("en_US"), "dddd").toUpperCase()
         color: Session.accent; font.family: Session.fontFamily; font.pixelSize: 11; font.letterSpacing: 1.5
     }
     Row {
@@ -100,7 +100,7 @@ DesktopWidgetCard {
     }
     Text {
         x: 26; anchors.bottom: parent.bottom; anchors.bottomMargin: 17
-        text: root.now.toLocaleDateString(Qt.locale("ru_RU"), "d MMMM yyyy")
+        text: root.now.toLocaleDateString(Qt.locale("en_US"), "MMMM d, yyyy")
         color: Session.accent; font.family: Session.fontFamily; font.pixelSize: 13
     }
     IpcHandler {

@@ -36,7 +36,7 @@ ColumnLayout {
     }
     PanelHeader {
         title: root.page === "main" ? "My day" : (root.page === "note" ? "Note" : (root.editing === "event" ? "New event" : "New task"))
-        subtitle: root.selectedDate.toLocaleDateString(Qt.locale("ru_RU"), "dddd, d MMMM")
+        subtitle: root.selectedDate.toLocaleDateString(Qt.locale("en_US"), "dddd, MMMM d")
     }
     Text { visible: text.length > 0; Layout.fillWidth: true; text: root.localError || DayState.error; color: PolyTheme.Theme.color("#e2af95"); wrapMode: Text.Wrap; font.family: Session.fontFamily; font.pixelSize: 11 }
     RowLayout {
