@@ -207,11 +207,11 @@ PanelWindow {
                     GemMark { Layout.preferredWidth: 16; Layout.preferredHeight: 19 }
                     Text {
                         Layout.fillWidth: true
-                        text: popup.page === "clipboard" ? "Буфер обмена" : popup.page === "calendar" ? "Календарь" : (popup.page === "notifications" ? "Уведомления" : "Фоновые приложения")
+                        text: popup.page === "clipboard" ? "Clipboard" : popup.page === "calendar" ? "Calendar" : (popup.page === "notifications" ? "Notifications" : "Background apps")
                         color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 13
                         elide: Text.ElideRight
                     }
-                    BarButton { symbol: "close"; hint: "Закрыть"; implicitWidth: 26; implicitHeight: 26; onClicked: BarState.close() }
+                    BarButton { symbol: "close"; hint: "Close"; implicitWidth: 26; implicitHeight: 26; onClicked: BarState.close() }
                 }
                 ClipboardPanel {
                     id: clipboardPanel
@@ -251,7 +251,7 @@ PanelWindow {
                 }
                 Text {
                     visible: popup.page === "tray" && popup.overflowItems.length === 0
-                    text: "Все значки уже на панели"
+                    text: "All icons are already on the bar"
                     color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11
                 }
                 Item { visible: popup.page === "tray"; Layout.fillHeight: true }

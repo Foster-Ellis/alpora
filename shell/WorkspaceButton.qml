@@ -12,7 +12,7 @@ Button {
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     padding: 0
-    Accessible.name: "Рабочий стол " + workspace
+    Accessible.name: "Workspace " + workspace
     background: Item {
         Shape {
         preferredRendererType: Shape.CurveRenderer

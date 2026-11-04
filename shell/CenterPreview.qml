@@ -36,7 +36,7 @@ ColumnLayout {
             width: pages.width; height: pages.height
             spacing: 10
             PanelHeader {
-                title: "Мой день"
+                title: "My day"
                 subtitle: ClockState.date.toLocaleDateString(Qt.locale("ru_RU"), "dddd, d MMMM")
             }
             Rectangle {
@@ -55,7 +55,7 @@ ColumnLayout {
                             Layout.fillWidth: true; spacing: 8
                             Text {
                                 Layout.fillWidth: true
-                                text: ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"][day.index]
+                                text: ["MO", "TU", "WE", "TH", "FR", "SA", "SU"][day.index]
                                 horizontalAlignment: Text.AlignHCenter
                                 font.family: Session.fontFamily; font.pixelSize: 10; color: Session.muted
                             }
@@ -79,15 +79,15 @@ ColumnLayout {
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 10; spacing: 8
                     Icon { name: "focus"; Layout.preferredWidth: 20; Layout.preferredHeight: 20 }
-                    Text { text: "Фокус"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 12 }
+                    Text { text: "Focus"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 12 }
                     Text { Layout.fillWidth: true; text: DayState.countdown; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 20 }
                     DayAction {
-                        primary: true; text: DayState.running ? "Пауза" : "Начать"
+                        primary: true; text: DayState.running ? "Pause" : "Start"
                         enabled: DayState.loaded && !DayState.busy
                         onClicked: DayState.request(DayState.running ? "timer-pause" : "timer-start", {})
                     }
                     BarButton {
-                        symbol: "refresh"; hint: "Сбросить таймер"; implicitWidth: 24
+                        symbol: "refresh"; hint: "Reset timer"; implicitWidth: 24
                         enabled: DayState.loaded && !DayState.busy
                         onClicked: DayState.request("timer-reset", {})
                     }
@@ -170,7 +170,7 @@ ColumnLayout {
     SettingsRow {
         Layout.fillWidth: true; Layout.preferredHeight: 40
         symbol: BarState.centerPage === 0 ? "calendar" : "music"
-        text: BarState.centerPage === 0 ? "Открыть панель" : "Открыть плеер"
+        text: BarState.centerPage === 0 ? "Open panel" : "Open player"
         onClicked: root.expandRequested()
     }
     Rectangle {
@@ -179,13 +179,13 @@ ColumnLayout {
         RowLayout {
             anchors.fill: parent; anchors.margins: 4; spacing: 6
             BarButton {
-                symbol: "chevron-left"; hint: "Мой день"; implicitWidth: 26; implicitHeight: 26
+                symbol: "chevron-left"; hint: "My day"; implicitWidth: 26; implicitHeight: 26
                 enabled: BarState.centerPage > 0
                 onClicked: BarState.centerPage = 0
             }
             Item { Layout.fillWidth: true }
             Repeater {
-                model: ["Мой день", "Музыка"]
+                model: ["My day", "Music"]
                 Button {
                     id: tab
                     required property int index
@@ -208,7 +208,7 @@ ColumnLayout {
             }
             Item { Layout.fillWidth: true }
             BarButton {
-                symbol: "chevron-right"; hint: "Музыка"; implicitWidth: 26; implicitHeight: 26
+                symbol: "chevron-right"; hint: "Music"; implicitWidth: 26; implicitHeight: 26
                 enabled: BarState.centerPage === 0
                 onClicked: BarState.centerPage = 1
             }

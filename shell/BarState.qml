@@ -212,15 +212,15 @@ Singleton {
         printErrors: false
         onLoaded: {
             try { const data = JSON.parse(text()); if (Array.isArray(data.hidden)) root.hiddenHistory = data.hidden.filter(item => typeof item === "string"); }
-            catch (_) { root.notificationActionError = "Не удалось прочитать настройки истории"; }
+            catch (_) { root.notificationActionError = "Could not read the history settings"; }
         }
-        onSaveFailed: root.notificationActionError = "Не удалось сохранить настройки истории"
+        onSaveFailed: root.notificationActionError = "Could not save the history settings"
     }
     Process {
         id: notificationWriter
         stderr: StdioCollector { onStreamFinished: if (text.trim()) root.notificationActionError = text.trim() }
         onExited: exitCode => {
-            root.notificationActionError = exitCode === 0 ? "" : "Не удалось выполнить действие уведомления";
+            root.notificationActionError = exitCode === 0 ? "" : "Could not run the notification action";
             notificationDebounce.restart();
         }
     }
@@ -239,10 +239,10 @@ Singleton {
                     if (!Array.isArray(data)) throw new Error("Invalid notification list");
                     root.notifications = data; root.notificationReadError = "";
                 }
-                catch (_) { root.notificationReadError = "Не удалось получить уведомления Mako"; }
+                catch (_) { root.notificationReadError = "Could not get notifications from Mako"; }
             }
         }
-        onExited: exitCode => { if (exitCode !== 0) root.notificationReadError = "Mako недоступен"; }
+        onExited: exitCode => { if (exitCode !== 0) root.notificationReadError = "Mako unavailable"; }
     }
     Process {
         id: historyReader

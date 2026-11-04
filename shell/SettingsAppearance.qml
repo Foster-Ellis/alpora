@@ -28,28 +28,28 @@ ColumnLayout {
   AppearancePage { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0; Layout.minimumWidth: 330 }
   ColumnLayout {
    Layout.preferredWidth: 320; Layout.fillHeight: true; Layout.minimumHeight: 0; spacing: 10
-   Text { text: "ПРЕДПРОСМОТР"; color: Session.accent; font.family: Session.fontFamily; font.pixelSize: 11; font.letterSpacing: 1 }
+   Text { text: "PREVIEW"; color: Session.accent; font.family: Session.fontFamily; font.pixelSize: 11; font.letterSpacing: 1 }
    AppearancePreview { id: preview; wallpaper: root.wallpaper; element: AppearanceState.element; Layout.fillWidth: true; Layout.preferredHeight: 210 }
    RowLayout {
     Layout.fillWidth: true; spacing: 8
-    AppearanceButton { Layout.fillWidth: true; text: "Светлый"; symbol: "sun"; selected: !preview.dark; onClicked: preview.dark = false }
-    AppearanceButton { Layout.fillWidth: true; text: "Тёмный"; symbol: "moon"; selected: preview.dark; onClicked: preview.dark = true }
+    AppearanceButton { Layout.fillWidth: true; text: "Light"; symbol: "sun"; selected: !preview.dark; onClicked: preview.dark = false }
+    AppearanceButton { Layout.fillWidth: true; text: "Dark"; symbol: "moon"; selected: preview.dark; onClicked: preview.dark = true }
    }
    AppearanceSection {
     Layout.fillWidth: true; title: root.selected.title; symbol: root.selected.icon; description: root.selected.description
-    Text { Layout.fillWidth: true; text: "Параметры сохраняются при смене темы. Work / Vibe выбираются независимо."; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11; wrapMode: Text.Wrap }
+    Text { Layout.fillWidth: true; text: "Settings are kept when you change themes. Work / Vibe are chosen independently."; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11; wrapMode: Text.Wrap }
    }
-   Text { Layout.fillWidth: true; text: "На макете видны форма, фон, отступы и обводка. Размытие и движение проверяются после применения."; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 10; wrapMode: Text.Wrap }
+   Text { Layout.fillWidth: true; text: "The mockup shows shape, background, spacing and outline. Blur and motion are checked after applying."; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 10; wrapMode: Text.Wrap }
    Item { Layout.fillHeight: true; Layout.minimumHeight: 0 }
-   AppearanceButton { Layout.fillWidth: true; text: "Сбросить настройки элемента"; symbol: "refresh"; enabled: !AppearanceState.busy; onClicked: AppearanceState.resetElement() }
+   AppearanceButton { Layout.fillWidth: true; text: "Reset element settings"; symbol: "refresh"; enabled: !AppearanceState.busy; onClicked: AppearanceState.resetElement() }
   }
  }
  Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Glass.tint(Session.accent, 0.2) }
  RowLayout {
   Layout.fillWidth: true; Layout.preferredHeight: 44; spacing: 10
   Rectangle { Layout.preferredWidth: 7; Layout.preferredHeight: 7; radius: 4; color: AppearanceState.dirty ? PolyTheme.Theme.secondary : Session.accent }
-  Text { Layout.fillWidth: true; text: AppearanceState.error || AppearanceState.message || (AppearanceState.dirty ? "Есть несохранённые изменения" : "Всё сохранено"); color: AppearanceState.error ? PolyTheme.Theme.secondary : Session.muted; font.family: Session.fontFamily; font.pixelSize: 11; wrapMode: Text.Wrap }
-  AppearanceButton { text: "Отменить"; symbol: "close"; enabled: !AppearanceState.busy && (AppearanceState.dirty || !!AppearanceState.error); onClicked: AppearanceState.cancel() }
-  AppearanceButton { text: AppearanceState.busy ? "Сохранение…" : "Применить"; symbol: "check"; primary: true; enabled: AppearanceState.dirty && !AppearanceState.busy; onClicked: AppearanceState.apply() }
+  Text { Layout.fillWidth: true; text: AppearanceState.error || AppearanceState.message || (AppearanceState.dirty ? "Unsaved changes" : "All saved"); color: AppearanceState.error ? PolyTheme.Theme.secondary : Session.muted; font.family: Session.fontFamily; font.pixelSize: 11; wrapMode: Text.Wrap }
+  AppearanceButton { text: "Cancel"; symbol: "close"; enabled: !AppearanceState.busy && (AppearanceState.dirty || !!AppearanceState.error); onClicked: AppearanceState.cancel() }
+  AppearanceButton { text: AppearanceState.busy ? "Saving…" : "Apply"; symbol: "check"; primary: true; enabled: AppearanceState.dirty && !AppearanceState.busy; onClicked: AppearanceState.apply() }
  }
 }

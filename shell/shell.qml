@@ -36,32 +36,32 @@ ShellRoot {
     // Native Wayland shortcuts avoid spawning an IPC client before input can
     // reach the launcher. Keep registration once per shell, not per monitor.
     NativeShortcut {
-        appid: "poly-shell"; name: "overview"; description: "Обзор рабочих столов"
+        appid: "poly-shell"; name: "overview"; description: "Workspace overview"
         onActivated: OverviewState.toggle(root.focusedScreen())
     }
     NativeShortcut {
-        appid: "poly-shell"; name: "overview-open"; description: "Открыть обзор жестом вверх"
+        appid: "poly-shell"; name: "overview-open"; description: "Open the overview with an upward gesture"
         onActivated: OverviewState.open(root.focusedScreen())
     }
     NativeShortcut {
-        appid: "poly-shell"; name: "overview-close"; description: "Закрыть обзор жестом вниз"
+        appid: "poly-shell"; name: "overview-close"; description: "Close the overview with a downward gesture"
         onActivated: OverviewState.close()
     }
     NativeShortcut {
-        appid: "poly-shell"; name: "launcher"; description: "Открыть приложения"
+        appid: "poly-shell"; name: "launcher"; description: "Open apps"
         onActivated: BarState.toggle("launcher", root.focusedScreen())
     }
     NativeShortcut {
-        appid: "poly-shell"; name: "quick-settings"; description: "Быстрые настройки"
+        appid: "poly-shell"; name: "quick-settings"; description: "Quick settings"
         onActivated: Session.toggleQuickSettings(root.focusedScreen())
     }
     NativeShortcut {
-        appid: "poly-shell"; name: "notifications"; description: "Уведомления"
+        appid: "poly-shell"; name: "notifications"; description: "Notifications"
         onActivated: BarState.toggle("notifications", root.focusedScreen())
     }
 
     NativeShortcut {
-        appid: "poly-shell"; name: "clipboard"; description: "История буфера обмена"
+        appid: "poly-shell"; name: "clipboard"; description: "Clipboard history"
         onActivated: BarState.toggle("clipboard", root.focusedScreen())
     }
 

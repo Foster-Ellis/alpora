@@ -10,7 +10,7 @@ Singleton {
     property string kind: "volume"
     property real value: 0
     property bool muted: false
-    readonly property string title: kind === "brightness" ? "Яркость" : kind === "microphone" ? "Микрофон" : "Громкость"
+    readonly property string title: kind === "brightness" ? "Brightness" : kind === "microphone" ? "Microphone" : "Volume"
     readonly property string symbol: kind === "brightness" ? "sun" : kind === "microphone" ? (muted ? "microphone-muted" : "microphone") : (muted ? "muted" : "volume")
     function show(next: string, amount: real, silenced: bool): void {
         if (!["volume", "microphone", "brightness"].includes(next) || !isFinite(amount)) return;

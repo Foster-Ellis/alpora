@@ -8,15 +8,15 @@ ColumnLayout {
     readonly property bool dragging: volume.dragging || brightness.dragging
     readonly property bool wifiConnected: Session.wifiEnabled && !!Session.wifiNetwork && !Session.wifiStatus.busy
     readonly property string wifiDetail: wifiConnected ? Session.wifiNetwork.name
-        : Session.wifiStatus.busy ? "Подключение…"
-        : !Session.wifiDevice ? "Нет адаптера"
-        : !Session.wifiObservation.hardwareEnabled ? "Аппаратная блокировка"
-        : !Session.wifiEnabled ? "Выключен" : "Нет подключения"
+        : Session.wifiStatus.busy ? "Connecting…"
+        : !Session.wifiDevice ? "No adapter"
+        : !Session.wifiObservation.hardwareEnabled ? "Blocked by hardware switch"
+        : !Session.wifiEnabled ? "Off" : "Not connected"
     readonly property string wifiNote: ""
-    readonly property string bluetoothDetail: !Session.bluetoothAdapter ? "Нет адаптера"
-        : !Session.bluetoothEnabled ? "Выключен"
-        : Session.connectedBluetooth.length ? Session.connectedBluetooth[0].name : "Нет подключений"
-    readonly property string bluetoothNote: Session.connectedBluetooth.length > 1 ? "Подключено: " + Session.connectedBluetooth.length
+    readonly property string bluetoothDetail: !Session.bluetoothAdapter ? "No adapter"
+        : !Session.bluetoothEnabled ? "Off"
+        : Session.connectedBluetooth.length ? Session.connectedBluetooth[0].name : "No connections"
+    readonly property string bluetoothNote: Session.connectedBluetooth.length > 1 ? "Connected: " + Session.connectedBluetooth.length
         : ""
     signal pageRequested(string page)
     spacing: 8
@@ -26,7 +26,7 @@ ColumnLayout {
         RowLayout {
             anchors.fill: parent; spacing: 10
             GemMark { Layout.preferredWidth: 22; Layout.preferredHeight: 26 }
-            Text { Layout.fillWidth: true; text: "Быстрый доступ"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 15; elide: Text.ElideRight }
+            Text { Layout.fillWidth: true; text: "Quick access"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 15; elide: Text.ElideRight }
         }
     }
     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Glass.tint(Session.accent, 0.22) }
@@ -54,8 +54,8 @@ ColumnLayout {
     ControlRow {
         id: volume
         Layout.fillWidth: true; Layout.preferredHeight: implicitHeight
-        showLabel: true; label: "Громкость"; symbol: Session.audio && Session.audio.muted ? "muted" : "volume"
-        deviceName: Session.sink ? (Session.sink.nickname || Session.sink.description || Session.sink.name) : "Нет устройства вывода"
+        showLabel: true; label: "Volume"; symbol: Session.audio && Session.audio.muted ? "muted" : "volume"
+        deviceName: Session.sink ? (Session.sink.nickname || Session.sink.description || Session.sink.name) : "No output device"
         value: Session.audio ? Session.audio.volume : 0
         adjustable: !!Session.audio; muted: Session.audio ? Session.audio.muted : false
         hasMute: true; hasDetails: true
@@ -69,7 +69,7 @@ ColumnLayout {
         id: brightness
         Layout.fillWidth: true; Layout.preferredHeight: implicitHeight
         property real pendingValue: value
-        showLabel: true; label: "Яркость"; symbol: "sun"
+        showLabel: true; label: "Brightness"; symbol: "sun"
         minimum: 0.05; value: Desktop.data.brightness / 100
         adjustable: Desktop.data.brightnessAvailable
         onAdjusted: value => { pendingValue = value; brightnessDebounce.restart(); }
@@ -79,13 +79,13 @@ ColumnLayout {
     QuickSwitchTile {
         Layout.fillWidth: true
         compact: true
-        title: "Не беспокоить"; symbol: Desktop.data.dnd ? "bell-muted" : "bell"; active: Desktop.data.dnd
+        title: "Do not disturb"; symbol: Desktop.data.dnd ? "bell-muted" : "bell"; active: Desktop.data.dnd
         enabled: Desktop.data.dndAvailable && !Desktop.changingSettings
         onToggled: Desktop.request("dnd", "")
     }
     QuickActionButton {
         Layout.fillWidth: true
-        text: "Открыть центр управления"; symbol: "settings"
+        text: "Open control center"; symbol: "settings"
         onClicked: root.expandRequested()
     }
 }

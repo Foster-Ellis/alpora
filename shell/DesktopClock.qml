@@ -90,7 +90,7 @@ DesktopWidgetCard {
                 }
             }
         }
-        Text { text: "сек"; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 10 }
+        Text { text: "sec"; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 10 }
     }
     Rectangle {
         x: 26; y: parent.height - 46; width: parent.width - 52; height: 1

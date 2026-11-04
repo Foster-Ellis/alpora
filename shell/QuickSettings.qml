@@ -113,8 +113,8 @@ PanelWindow {
     property var selectedNetwork: null
     property string localError: ""
     readonly property var passwordInput: passwordLoader.item
-    readonly property string title: ({wifi: "Wi‑Fi", bluetooth: "Bluetooth", output: "Вывод звука", input: "Микрофон", settings: "Устройства", power: "Питание", password: "Подключение к Wi‑Fi", nightlight: "Ночной свет", dnd: "Не беспокоить", profiles: "Режим питания", airplane: "Авиарежим"})[page] || "Центр управления"
-    readonly property string profileLabel: ({"power-saver": "Экономия", balanced: "Баланс", performance: "Производительность"})[Desktop.data.powerProfile] || "Недоступно"
+    readonly property string title: ({wifi: "Wi‑Fi", bluetooth: "Bluetooth", output: "Sound output", input: "Microphone", settings: "Devices", power: "Power", password: "Connect to Wi‑Fi", nightlight: "Night light", dnd: "Do not disturb", profiles: "Power mode", airplane: "Airplane mode"})[page] || "Control center"
+    readonly property string profileLabel: ({"power-saver": "Power saver", balanced: "Balanced", performance: "Performance"})[Desktop.data.powerProfile] || "Unavailable"
     function launchTerminal(args: var): void {
         Session.closeQuickSettings();
         Quickshell.execDetached(Session.settings.apps.terminal.concat(["-e"]).concat(args));
@@ -211,8 +211,8 @@ PanelWindow {
                         RowLayout {
                             anchors.fill: parent; spacing: 10
                             GemMark { Layout.preferredWidth: 22; Layout.preferredHeight: 26 }
-                            Text { Layout.fillWidth: true; text: popup.preview ? "Быстрый доступ" : "Центр управления"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 15; font.weight: Font.Medium; elide: Text.ElideRight }
-                            IconButton { opacity: popup.expansionCurve; enabled: !popup.preview; symbol: "close"; hint: "Закрыть"; implicitWidth: 28; implicitHeight: 28; onClicked: Session.closeQuickSettings() }
+                            Text { Layout.fillWidth: true; text: popup.preview ? "Quick access" : "Control center"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 15; font.weight: Font.Medium; elide: Text.ElideRight }
+                            IconButton { opacity: popup.expansionCurve; enabled: !popup.preview; symbol: "close"; hint: "Close"; implicitWidth: 28; implicitHeight: 28; onClicked: Session.closeQuickSettings() }
                         }
                     }
                     Rectangle { width: parent.width; height: 1; color: Glass.tint(Session.accent, 0.22) }
@@ -242,12 +242,12 @@ PanelWindow {
                     ControlRow {
                         id: outputControl
                         width: parent.width; height: implicitHeight
-                        showLabel: true; label: "Громкость"; symbol: Session.audio && Session.audio.muted ? "muted" : "volume"
+                        showLabel: true; label: "Volume"; symbol: Session.audio && Session.audio.muted ? "muted" : "volume"
                         statusKind: Session.audioStatus.kind; statusLevel: Session.audioStatus.level
                         value: Session.audio ? Session.audio.volume : 0
                         adjustable: !!Session.audio; muted: Session.audio ? Session.audio.muted : false
                         hasMute: true; hasDetails: true
-                        deviceName: Session.sink ? (Session.sink.nickname || Session.sink.description || "Динамики") : "Нет устройства вывода"
+                        deviceName: Session.sink ? (Session.sink.nickname || Session.sink.description || "Speakers") : "No output device"
                         onAdjusted: value => { if (Session.audio) { Session.audio.volume = value; if (value > 0) Session.audio.muted = false; } }
                         onMuteRequested: if (Session.audio) Session.audio.muted = !Session.audio.muted
                         onDetailsRequested: { BarState.expandQuick(); popup.page = "output"; }
@@ -259,7 +259,7 @@ PanelWindow {
                         id: brightness
                         width: parent.width; height: implicitHeight
                         property real pendingValue: value
-                        showLabel: true; label: "Яркость"; symbol: "sun"
+                        showLabel: true; label: "Brightness"; symbol: "sun"
                         minimum: 0.05; value: Desktop.data.brightness / 100
                         adjustable: Desktop.data.brightnessAvailable
                         onAdjusted: value => { pendingValue = value; brightnessDebounce.restart(); }
@@ -272,11 +272,11 @@ PanelWindow {
                             id: inputControl
                             y: 8; width: parent.width; height: implicitHeight
                             enabled: !popup.preview
-                            showLabel: true; label: "Микрофон"; symbol: Session.microphone && Session.microphone.muted ? "microphone-muted" : "microphone"
+                            showLabel: true; label: "Microphone"; symbol: Session.microphone && Session.microphone.muted ? "microphone-muted" : "microphone"
                             value: Session.microphone ? Session.microphone.volume : 0
                             adjustable: !!Session.microphone; muted: Session.microphone ? Session.microphone.muted : false
                             hasMute: true; hasDetails: true
-                            deviceName: Session.source ? (Session.source.nickname || Session.source.description || "Микрофон") : "Нет устройства ввода"
+                            deviceName: Session.source ? (Session.source.nickname || Session.source.description || "Microphone") : "No input device"
                             onAdjusted: value => { if (Session.microphone) { Session.microphone.volume = value; if (value > 0) Session.microphone.muted = false; } }
                             onMuteRequested: if (Session.microphone) Session.microphone.muted = !Session.microphone.muted
                             onDetailsRequested: popup.page = "input"
@@ -291,44 +291,44 @@ PanelWindow {
                             width: modes.width - (2 * (modes.width - 20) / 3 + 20) * popup.expansionCurve
                             height: modes.height
                             compactProgress: 1 - popup.expansionCurve
-                            title: "Не беспокоить"; symbol: "bell"; active: Desktop.data.dnd
+                            title: "Do not disturb"; symbol: "bell"; active: Desktop.data.dnd
                             enabled: Desktop.data.dndAvailable && !Desktop.changingSettings
                             onToggled: Desktop.request("dnd", "")
                         }
                         QuickSwitchTile {
                             width: (modes.width - 20) / 3 * popup.expansionCurve; height: modes.height
                             clip: true; opacity: popup.expansionCurve; enabled: !popup.preview && Desktop.data.nightLightAvailable && !Desktop.changingSettings
-                            title: "Ночной свет"; symbol: "moon-warm"; active: Desktop.data.nightLight
+                            title: "Night light"; symbol: "moon-warm"; active: Desktop.data.nightLight
                             onToggled: Desktop.request("nightlight", "")
                         }
                         QuickSwitchTile {
                             width: (modes.width - 20) / 3 * popup.expansionCurve; height: modes.height
                             clip: true; opacity: popup.expansionCurve; enabled: !popup.preview && Desktop.data.airplaneAvailable && !Desktop.changingSettings
-                            title: "Авиарежим"; symbol: "airplane"; active: !!Desktop.data.airplane
+                            title: "Airplane mode"; symbol: "airplane"; active: !!Desktop.data.airplane
                             onToggled: Desktop.request("airplane", Desktop.data.airplane || Desktop.data.airplaneManaged ? "off" : "on")
                         }
                     }
                     Item { width: 1; height: 8 }
                     Item {
                         width: parent.width; height: 70 * popup.expansionCurve; clip: true
-                        SettingsRow { width: parent.width; height: 53; enabled: !popup.preview; text: "Режим питания"; subtitle: popup.profileLabel; symbol: "performance"; onClicked: popup.page = "profiles" }
+                        SettingsRow { width: parent.width; height: 53; enabled: !popup.preview; text: "Power mode"; subtitle: popup.profileLabel; symbol: "performance"; onClicked: popup.page = "profiles" }
                         Rectangle { y: 61; width: parent.width; height: 1; color: Glass.tint(Session.accent, 0.22) }
                     }
                     Item {
                         width: parent.width; height: 40 * (1 - popup.expansionCurve); clip: true
-                        QuickActionButton { width: parent.width; height: 40; enabled: popup.preview; text: "Открыть центр управления"; symbol: "settings"; onClicked: BarState.expandQuick() }
+                        QuickActionButton { width: parent.width; height: 40; enabled: popup.preview; text: "Open control center"; symbol: "settings"; onClicked: BarState.expandQuick() }
                     }
                     Item {
                         width: parent.width; height: 40 * popup.expansionCurve; clip: true
                         RowLayout {
                             width: parent.width; height: 40; spacing: 8; enabled: !popup.preview
-                            QuickActionButton { Layout.fillWidth: true; Layout.preferredWidth: 1; text: "Настройки"; symbol: "settings"; onClicked: { Session.closeQuickSettings(); Quickshell.execDetached([Session.controller, "settings"]); } }
-                            QuickActionButton { Layout.fillWidth: true; Layout.preferredWidth: 1; text: "Блокировка"; symbol: "lock"; onClicked: { Session.closeQuickSettings(); Session.launch("lock"); } }
-                            QuickActionButton { Layout.fillWidth: true; Layout.preferredWidth: 1; text: "Питание"; symbol: "power"; onClicked: popup.page = "power" }
+                            QuickActionButton { Layout.fillWidth: true; Layout.preferredWidth: 1; text: "Settings"; symbol: "settings"; onClicked: { Session.closeQuickSettings(); Quickshell.execDetached([Session.controller, "settings"]); } }
+                            QuickActionButton { Layout.fillWidth: true; Layout.preferredWidth: 1; text: "Lock"; symbol: "lock"; onClicked: { Session.closeQuickSettings(); Session.launch("lock"); } }
+                            QuickActionButton { Layout.fillWidth: true; Layout.preferredWidth: 1; text: "Power"; symbol: "power"; onClicked: popup.page = "power" }
                             QuickActionButton {
                                 Layout.preferredWidth: 40; Layout.minimumWidth: 40
-                                symbol: "screenshot"; Accessible.name: "Снимок экрана"
-                                ToolTip.visible: hovered; ToolTip.text: "Снимок экрана"
+                                symbol: "screenshot"; Accessible.name: "Screenshot"
+                                ToolTip.visible: hovered; ToolTip.text: "Screenshot"
                                 onClicked: BarState.screenshot()
                             }
                         }
@@ -342,10 +342,10 @@ PanelWindow {
                 opacity: pageMotion.opacity
                 transformOrigin: Item.Top
                 RowLayout {
-                    IconButton { symbol: "chevron-left"; hint: "Назад"; implicitWidth: 30; implicitHeight: 30; onClicked: { popup.page = "main"; popup.powerAction = ""; } }
+                    IconButton { symbol: "chevron-left"; hint: "Back"; implicitWidth: 30; implicitHeight: 30; onClicked: { popup.page = "main"; popup.powerAction = ""; } }
                     Text { text: popup.title; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 15 }
                     Item { Layout.fillWidth: true }
-                    IconButton { symbol: "close"; hint: "Закрыть"; implicitWidth: 30; implicitHeight: 30; onClicked: Session.closeQuickSettings() }
+                    IconButton { symbol: "close"; hint: "Close"; implicitWidth: 30; implicitHeight: 30; onClicked: Session.closeQuickSettings() }
                 }
                 ScrollView {
                     id: deviceScroll
@@ -357,10 +357,10 @@ PanelWindow {
                         width: deviceScroll.availableWidth; spacing: 8
                         SettingsRow {
                             width: parent.width; visible: popup.page === "wifi"
-                            symbol: "wifi"; text: Session.wifiEnabled ? "Wi-Fi включён" : "Wi-Fi выключен"
+                            symbol: "wifi"; text: Session.wifiEnabled ? "Wi-Fi on" : "Wi-Fi off"
                             statusKind: Session.wifiStatus.kind; statusLevel: Session.wifiStatus.level
                             statusBusy: Session.wifiStatus.busy; statusWarning: Session.wifiStatus.warning
-                            subtitle: "Нажми, чтобы переключить"; selected: Session.wifiEnabled
+                            subtitle: "Click to toggle"; selected: Session.wifiEnabled
                             enabled: !!Session.wifiDevice
                             onClicked: Session.toggleWifi()
                         }
@@ -377,14 +377,14 @@ PanelWindow {
                                 id: networkRow
                                 required property var modelData
                                 width: parent.width
-                                text: modelData.name || "Скрытая сеть"
+                                text: modelData.name || "Hidden network"
                                 symbol: "wifi"; selected: modelData.connected
                                 statusKind: modelData.stateChanging ? "wifi-connecting" : "wifi"
                                 statusLevel: StatusLogic.wifiLevel(modelData.signalStrength)
                                 statusBusy: modelData.stateChanging
                                 statusWarning: modelData.connected && Session.wifiStatus.warning
-                                statusLabel: "Уровень приёма: " + statusLevel + " из 3"
-                                subtitle: modelData.stateChanging ? "Подключение…" : modelData.connected ? "Подключено" : ""
+                                statusLabel: "Signal strength: " + statusLevel + " of 3"
+                                subtitle: modelData.stateChanging ? "Connecting…" : modelData.connected ? "Connected" : ""
                                 enabled: !modelData.stateChanging
                                 onClicked: {
                                     if (modelData.connected) return;
@@ -467,8 +467,8 @@ PanelWindow {
                     SettingsRow { Layout.fillWidth: true; text: "Microphone"; symbol: "microphone"; onClicked: popup.page = "input" }
                     SettingsRow { Layout.fillWidth: true; text: "Wi-Fi"; symbol: "wifi"; onClicked: popup.page = "wifi" }
                     SettingsRow { Layout.fillWidth: true; text: "Bluetooth"; symbol: "bluetooth"; onClicked: popup.page = "bluetooth" }
-                    SettingsRow { Layout.fillWidth: true; text: "Режим питания"; symbol: "performance"; onClicked: popup.page = "profiles" }
-                    SettingsRow { Layout.fillWidth: true; text: "Авиарежим"; symbol: "airplane"; onClicked: popup.page = "airplane" }
+                    SettingsRow { Layout.fillWidth: true; text: "Power mode"; symbol: "performance"; onClicked: popup.page = "profiles" }
+                    SettingsRow { Layout.fillWidth: true; text: "Airplane mode"; symbol: "airplane"; onClicked: popup.page = "airplane" }
                     SettingsRow { Layout.fillWidth: true; text: "Night Light"; symbol: "moon-warm"; onClicked: popup.page = "nightlight" }
                     SettingsRow { Layout.fillWidth: true; text: "Do Not Disturb"; symbol: "bell"; onClicked: popup.page = "dnd" }
                     Item { Layout.fillHeight: true }
@@ -478,11 +478,11 @@ PanelWindow {
                     Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
                     Text {
                         Layout.fillWidth: true
-                        text: Desktop.data.powerProfilesAvailable ? "Выбери баланс между скоростью работы и расходом батареи." : "Служба профилей питания недоступна. Нужен power-profiles-daemon."
+                        text: Desktop.data.powerProfilesAvailable ? "Choose a balance between speed and battery use." : "The power profiles service is unavailable. power-profiles-daemon is required."
                         color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 12; wrapMode: Text.Wrap
                     }
                     Repeater {
-                        model: [{key: "power-saver", label: "Энергосбережение", detail: "Дольше от батареи, тише охлаждение", icon: "leaf"}, {key: "balanced", label: "Сбалансированный", detail: "Для повседневной работы", icon: "balance"}, {key: "performance", label: "Производительность", detail: "Для высокой нагрузки; выше расход энергии", icon: "performance"}]
+                        model: [{key: "power-saver", label: "Power saver", detail: "Longer battery life, quieter cooling", icon: "leaf"}, {key: "balanced", label: "Balanced", detail: "For everyday use", icon: "balance"}, {key: "performance", label: "Performance", detail: "For heavy workloads; higher power use", icon: "performance"}]
                         SettingsRow {
                             required property var modelData
                             Layout.fillWidth: true
@@ -495,7 +495,7 @@ PanelWindow {
                     Text {
                         visible: !!Desktop.data.powerDegraded
                         Layout.fillWidth: true
-                        text: "Система временно ограничивает высокую мощность — например, из-за температуры."
+                        text: "The system is temporarily limiting high performance, for example because of temperature."
                         color: PolyTheme.Theme.color("#d9b38d"); font.family: Session.fontFamily; font.pixelSize: 12; wrapMode: Text.Wrap
                     }
                     Item { Layout.fillHeight: true }
@@ -505,20 +505,20 @@ PanelWindow {
                     Layout.fillWidth: true; Layout.fillHeight: true; spacing: 14
                     Text {
                         Layout.fillWidth: true
-                        text: "Отключает беспроводные радиомодули, включая Wi-Fi и Bluetooth. При выключении восстанавливает их прежнее состояние."
+                        text: "Turns off wireless radios, including Wi-Fi and Bluetooth. Turning it off restores their previous state."
                         color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 12; wrapMode: Text.Wrap
                     }
                     SettingsRow {
                         Layout.fillWidth: true
-                        text: "Авиарежим"; symbol: "airplane"; selected: !!Desktop.data.airplane
-                        subtitle: Desktop.data.airplaneManaged && !selected ? "Нажми, чтобы восстановить радиомодули" : (selected ? "Включён · нажми, чтобы выключить" : "Выключен · нажми, чтобы включить")
+                        text: "Airplane mode"; symbol: "airplane"; selected: !!Desktop.data.airplane
+                        subtitle: Desktop.data.airplaneManaged && !selected ? "Click to restore radios" : (selected ? "On · click to turn off" : "Off · click to turn on")
                         enabled: Desktop.data.airplaneAvailable && !Desktop.changingSettings
                         onClicked: Desktop.request("airplane", Desktop.data.airplane || Desktop.data.airplaneManaged ? "off" : "on")
                     }
                     Text {
                         visible: !!Desktop.data.airplaneHardwareBlocked
                         Layout.fillWidth: true
-                        text: "Часть радиомодулей отключена аппаратным переключателем. Для их включения используй переключатель или клавишу ноутбука."
+                        text: "Some radios are turned off by a hardware switch. To turn them on, use the switch or your laptop's key."
                         color: PolyTheme.Theme.color("#d9b38d"); font.family: Session.fontFamily; font.pixelSize: 12; wrapMode: Text.Wrap
                     }
                     Item { Layout.fillHeight: true }
