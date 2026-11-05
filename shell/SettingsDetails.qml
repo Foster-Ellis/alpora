@@ -66,7 +66,20 @@ ScrollView {
                     else if ([WifiSecurityType.Wpa2Psk, WifiSecurityType.WpaPsk, WifiSecurityType.Sae].includes(modelData.security)) { root.selectedNetwork = modelData; password.clear(); password.forceActiveFocus(); }
                     else root.terminal(["nmtui"]);
                 }
-                Connections { target: networkRow.modelData; function onConnectionFailed(reason): void { root.localError = String(reason); } }
+                Connections {
+                    target: networkRow.modelData
+                    function onConnectionFailed(reason): void {
+                        const net = networkRow.modelData;
+                        // Foster 2026-11-05: forget a rejected password and ask again (same fix as QuickSettings.qml).
+                        if (reason === ConnectionFailReason.NoSecrets && [WifiSecurityType.Wpa2Psk, WifiSecurityType.WpaPsk, WifiSecurityType.Sae].includes(net.security)) {
+                            net.forget();
+                            root.selectedNetwork = net; password.clear(); password.forceActiveFocus();
+                            root.localError = "Wrong password for " + (net.name || "this network") + ". Try again.";
+                            return;
+                        }
+                        root.localError = "Wi-Fi: " + ConnectionFailReason.toString(reason);
+                    }
+                }
             }
         }
         SettingsCard {

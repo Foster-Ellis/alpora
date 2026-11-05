@@ -395,7 +395,20 @@ PanelWindow {
                                 }
                                 Connections {
                                     target: networkRow.modelData
-                                    function onConnectionFailed(reason): void { popup.localError = "Wi-Fi: " + ConnectionFailReason.toString(reason); }
+                                    function onConnectionFailed(reason): void {
+                                        const net = networkRow.modelData;
+                                        // Foster 2026-11-05: a rejected password used to stay saved, so every retry reused it and
+                                        // NetworkManager (no secret agent on this desktop) failed with "no secrets". Forget it, ask again.
+                                        if (reason === ConnectionFailReason.NoSecrets && [WifiSecurityType.Wpa2Psk, WifiSecurityType.WpaPsk, WifiSecurityType.Sae].includes(net.security)) {
+                                            const message = "Wrong password for " + (net.name || "this network") + ". Try again.";
+                                            net.forget();
+                                            popup.selectedNetwork = net;
+                                            if (popup.opened) popup.page = "password";
+                                            popup.localError = message; // after the page change, which clears errors
+                                            return;
+                                        }
+                                        popup.localError = "Wi-Fi: " + ConnectionFailReason.toString(reason);
+                                    }
                                 }
                             }
                         }
