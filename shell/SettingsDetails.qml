@@ -4,7 +4,6 @@ import "StatusLogic.js" as StatusLogic
 import "theme" as PolyTheme
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Networking
 
 ScrollView {
@@ -18,7 +17,7 @@ ScrollView {
     signal chooseWallpaper()
     signal restoreWallpaper()
     clip: true; contentWidth: availableWidth
-    function terminal(args: var): void { Quickshell.execDetached((Session.settings.apps.terminal || ["kitty"]).concat(["-e"]).concat(args)); }
+    function terminal(args: var): void { Session.launchDetached((Session.settings.apps.terminal || ["kitty"]).concat(["-e"]).concat(args), ""); }
     onPageChanged: { selectedNetwork = null; password.clear(); localError = ""; }
     Binding {
         target: Session.wifiDevice; property: "scannerEnabled"
