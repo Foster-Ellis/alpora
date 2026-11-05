@@ -200,7 +200,9 @@ Singleton {
                     root.keyboardName = main.name;
                     const codes = main.layout.split(",");
                     const code = codes[main.active_layout_index] || "";
-                    root.layout = code === "us" ? "EN" : code.toUpperCase();
+                    // Foster 2026-11-05: US-International is his French-accents QWERTY layout, shown as FR.
+                    const variant = (main.variant || "").split(",")[main.active_layout_index] || "";
+                    root.layout = code === "us" ? (variant === "intl" ? "FR" : "EN") : code.toUpperCase();
                 } catch (failure) { console.warn("Keyboard status:", String(failure)); }
             }
         }
