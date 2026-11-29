@@ -113,8 +113,8 @@ ScrollView {
         }
         SettingsCard {
             Layout.fillWidth: true; visible: root.page === "bluetooth"
-            Text { Layout.fillWidth: true; text: "New devices are connected through Bluetoothctl with PIN confirmation for now. Built-in pairing will come in a later stage."; wrapMode: Text.Wrap; color: PolyTheme.Theme.color("#c2c9d1"); font.family: Session.fontFamily; font.pixelSize: 13 }
-            AppearanceButton { text: "Connect a new device"; symbol: "plus"; enabled: Session.bluetoothEnabled; onClicked: root.terminal(["bluetoothctl"]) }
+            Text { Layout.fillWidth: true; text: Session.bluemanInstalled ? "New devices are paired in Blueman, which opens in its own window. Built-in pairing will come in a later stage." : "New devices are connected through Bluetoothctl with PIN confirmation for now. Built-in pairing will come in a later stage."; wrapMode: Text.Wrap; color: PolyTheme.Theme.color("#c2c9d1"); font.family: Session.fontFamily; font.pixelSize: 13 }
+            AppearanceButton { text: "Connect a new device"; symbol: "plus"; enabled: Session.bluetoothEnabled; onClicked: Session.pairBluetooth() }
         }
         Repeater {
             model: root.page === "monitors" ? root.monitors : []

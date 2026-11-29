@@ -449,7 +449,7 @@ PanelWindow {
                     }
                 }
                 SettingsRow { visible: popup.page === "wifi"; Layout.fillWidth: true; text: "Network settings"; symbol: "settings"; onClicked: popup.launchTerminal(["nmtui"]) }
-                SettingsRow { visible: popup.page === "bluetooth"; Layout.fillWidth: true; text: "Pair a new device"; symbol: "bluetooth"; enabled: Session.bluetoothEnabled; onClicked: popup.launchTerminal(["bluetoothctl"]) }
+                SettingsRow { visible: popup.page === "bluetooth"; Layout.fillWidth: true; text: "Pair a new device"; symbol: "bluetooth"; enabled: Session.bluetoothEnabled; onClicked: { Session.closeQuickSettings(); Session.pairBluetooth(); } }
                 ColumnLayout {
                     visible: popup.page === "password"; Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
                     Text { Layout.fillWidth: true; text: popup.selectedNetwork ? popup.selectedNetwork.name : ""; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 14; wrapMode: Text.Wrap }

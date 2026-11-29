@@ -160,6 +160,17 @@ Singleton {
             launchCommand(entry.id, entry.command, entry.workingDirectory, "");
     }
 
+    // New Bluetooth devices: Blueman's window when it is installed, otherwise bluetoothctl in the
+    // terminal. The Bluetooth panel itself only reconnects devices that are already paired.
+    readonly property bool bluemanInstalled: DesktopEntries.byId("blueman-manager") !== null
+    function pairBluetooth(): void {
+        const blueman = DesktopEntries.byId("blueman-manager");
+        if (blueman)
+            launchEntry(blueman);
+        else
+            launchCommand("", ((settings.apps && settings.apps.terminal) || ["kitty"]).concat(["-e", "bluetoothctl"]), "", "");
+    }
+
     function focusWorkspace(workspaceId: int): void {
         if (workspaceId < 1 || workspaceId > 10)
             return;
