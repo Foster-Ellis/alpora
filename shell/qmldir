@@ -65,6 +65,8 @@ PointerTilt 1.0 PointerTilt.qml
 singleton Glass 1.0 Glass.qml
 singleton OsdState 1.0 OsdState.qml
 Osd 1.0 Osd.qml
+singleton ScreenshotState 1.0 ScreenshotState.qml
+ScreenshotPicker 1.0 ScreenshotPicker.qml
 NotificationCard 1.0 NotificationCard.qml
 NotificationsPanel 1.0 NotificationsPanel.qml
 SettingsCard 1.0 SettingsCard.qml

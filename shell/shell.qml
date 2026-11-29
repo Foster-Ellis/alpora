@@ -26,6 +26,7 @@ ShellRoot {
         TopBar {}
     }
     Variants { model: Quickshell.screens; Osd {} }
+    Variants { model: Quickshell.screens; ScreenshotPicker {} }
     Variants { model: Quickshell.screens; DesktopThemeMenu {} }
     Variants { model: Quickshell.screens; LivingLandscape {} }
     Variants { model: Quickshell.screens; DesktopWidgets {} }
@@ -63,6 +64,10 @@ ShellRoot {
     NativeShortcut {
         appid: "poly-shell"; name: "clipboard"; description: "Clipboard history"
         onActivated: BarState.toggle("clipboard", root.focusedScreen())
+    }
+    NativeShortcut {
+        appid: "poly-shell"; name: "screenshot"; description: "Screenshot picker (Selection, Window, Screen)"
+        onActivated: { BarState.close(); Session.closeQuickSettings(); ScreenshotState.toggle(); }
     }
 
     FileView {
@@ -119,6 +124,11 @@ ShellRoot {
         function setCenterPage(page: int): void { if (page >= 0 && page <= 1) BarState.centerPage = page; }
         function desktopAction(action: string, value: string): void { Desktop.request(action, value); }
         function showOsd(kind: string, value: real, muted: bool): void { OsdState.show(kind, value, muted); }
+        function openScreenshot(): void { ScreenshotState.open(); }
+        function closeScreenshot(): void { ScreenshotState.close(); }
+        function screenshotStatus(): string { return JSON.stringify({ opened: ScreenshotState.opened, screen: ScreenshotState.screenName, choosingScreen: ScreenshotState.choosingScreen, target: ScreenshotState.targetScreen }); }
+        function screenshotMode(mode: string): void { ScreenshotState.capture(mode); }
+        function screenshotChoose(screen: string): void { ScreenshotState.chooseScreen(screen); }
         function osdStatus(): string { return JSON.stringify({ opened: OsdState.opened, kind: OsdState.kind, value: OsdState.value, muted: OsdState.muted, screen: OsdState.screenName }); }
         function notificationsStatus(): string { return JSON.stringify({ active: BarState.notifications.map(item => item.id), history: BarState.visibleHistory.map(item => item.id), dnd: BarState.dnd, busy: BarState.notificationBusy, error: BarState.notificationError }); }
         function dismissNotification(id: int): void { BarState.dismissNotification(id); }
