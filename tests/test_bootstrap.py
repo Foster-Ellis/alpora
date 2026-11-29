@@ -154,6 +154,27 @@ class BootstrapTests(unittest.TestCase):
         update_session(self.paths)
         with self.assertRaises(ConfigError):bootstrap.verify_prepared_desktop(self.paths)
 
+    def power_commands(self,enabled_units,ppd_installed):
+        import subprocess
+        def run(command,**kwargs):
+            if command[:3]==['systemctl','is-enabled','--quiet']:
+                code=0 if command[3] in enabled_units else 1
+            elif command==['systemctl','cat','power-profiles-daemon.service']:
+                code=0 if ppd_installed else 1
+            else:code=0
+            return subprocess.CompletedProcess(command,code)
+        with patch.object(bootstrap.subprocess,'run',side_effect=run) as calls:
+            bootstrap.enable_services()
+        return [call.args[0] for call in calls.call_args_list]
+
+    def test_power_profiles_daemon_is_enabled_only_without_another_policy(self):
+        enable=['sudo','systemctl','enable','--now','power-profiles-daemon.service']
+        self.assertIn(enable,self.power_commands(set(),True))
+        for policy in ('tlp.service','tuned.service','tuned-ppd.service'):
+            self.assertNotIn(enable,self.power_commands({policy},True),policy)
+        # Fedora: tuned-ppd replaces power-profiles-daemon, which is then not installed at all.
+        self.assertNotIn(enable,self.power_commands(set(),False))
+
     def test_active_but_disabled_network_service_is_enabled_without_restart(self):
         import subprocess
         def run(command,**kwargs):

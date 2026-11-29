@@ -107,6 +107,32 @@ class RadioPowerTests(unittest.TestCase):
         with self.assertRaises(ConfigError): set_profile("performance", run)
         self.assertNotIn(["powerprofilesctl", "set", "performance"], [call.args[0] for call in run.call_args_list])
 
+    def test_power_profiles_fall_back_to_dbus_without_powerprofilesctl(self):
+        # Fedora's tuned-ppd serves the power-profiles D-Bus API but ships no powerprofilesctl.
+        replies = {
+            "ActiveProfile": '{"type":"s","data":"balanced"}',
+            "Profiles": '{"type":"aa{sv}","data":[{"Profile":{"type":"s","data":"power-saver"},"Driver":{"type":"s","data":"tuned"}},'
+                        '{"Profile":{"type":"s","data":"balanced"},"Driver":{"type":"s","data":"tuned"}},'
+                        '{"Profile":{"type":"s","data":"turbo"},"Driver":{"type":"s","data":"tuned"}}]}',
+            "PerformanceDegraded": '{"type":"s","data":""}',
+        }
+        def run(args, **_):
+            if args[:4] == ["busctl", "--system", "--json=short", "get-property"]:
+                return SimpleNamespace(returncode=0, stdout=replies[args[-1]])
+            return SimpleNamespace(returncode=0, stdout="")
+        run = Mock(side_effect=run)
+        with patch("poly_shell.radios_power.shutil.which", side_effect=lambda name: None if name == "powerprofilesctl" else name):
+            data = power_status(run)
+            self.assertEqual(data, {"powerProfilesAvailable": True, "powerProfiles": ["power-saver", "balanced"],
+                                    "powerProfile": "balanced", "powerDegraded": ""})
+            set_profile("power-saver", run)
+            self.assertEqual(run.call_args.args[0], ["busctl", "--system", "set-property", "net.hadess.PowerProfiles",
+                                                     "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles",
+                                                     "ActiveProfile", "s", "power-saver"])
+            with self.assertRaises(ConfigError): set_profile("performance", run)
+            run.side_effect = lambda args, **_: SimpleNamespace(returncode=1, stdout="")
+            self.assertFalse(power_status(run)["powerProfilesAvailable"])
+
     def test_hardware_blocks_are_reported(self):
         for item in self.system.devices: item.update(hard=True, soft=False)
         self.assertTrue(radio_status()["airplane"])

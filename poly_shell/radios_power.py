@@ -1,4 +1,5 @@
 """Power profiles and reversible radio blocking through installed system tools."""
+import json
 import re
 import shutil
 import subprocess
@@ -9,21 +10,52 @@ from .state import ConfigError, atomic_json, read_object, state_lock
 PROFILES = ("power-saver", "balanced", "performance")
 
 
+# The power-profiles D-Bus API. power-profiles-daemon serves it, and so does tuned-ppd, which replaces it on
+# Fedora (41 and later) but ships no powerprofilesctl; busctl comes with systemd.
+PROFILES_BUS = ("net.hadess.PowerProfiles", "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles")
+
+
+def _bus_property(name, run):
+    result = run(["busctl", "--system", "--json=short", "get-property", *PROFILES_BUS, name], check=False)
+    if result.returncode:
+        return None
+    try:
+        return json.loads(result.stdout)["data"]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def _bus_status(data, run):
+    active, profiles = _bus_property("ActiveProfile", run), _bus_property("Profiles", run)
+    if not isinstance(profiles, list):
+        return
+    for entry in profiles:
+        name = entry.get("Profile", {}).get("data") if isinstance(entry, dict) else None
+        if name in PROFILES and name not in data["powerProfiles"]:
+            data["powerProfiles"].append(name)
+    if active in data["powerProfiles"]:
+        data["powerProfile"] = active
+    degraded = _bus_property("PerformanceDegraded", run)
+    if isinstance(degraded, str):
+        data["powerDegraded"] = degraded
+
+
 def power_status(run):
     data = {"powerProfilesAvailable": False, "powerProfiles": [], "powerProfile": "", "powerDegraded": ""}
-    if not shutil.which("powerprofilesctl"):
-        return data
-    result = run(["powerprofilesctl", "list"], check=False)
-    if result.returncode:
-        return data
-    for line in result.stdout.splitlines():
-        match = re.fullmatch(r"\s*(\*)?\s*(power-saver|balanced|performance):\s*", line)
-        if match:
-            data["powerProfiles"].append(match[2])
-            if match[1]: data["powerProfile"] = match[2]
-        if line.strip().startswith("Degraded:"):
-            reason = line.split(":", 1)[1].strip()
-            if reason != "no": data["powerDegraded"] = reason
+    if shutil.which("powerprofilesctl"):
+        result = run(["powerprofilesctl", "list"], check=False)
+        if result.returncode:
+            return data
+        for line in result.stdout.splitlines():
+            match = re.fullmatch(r"\s*(\*)?\s*(power-saver|balanced|performance):\s*", line)
+            if match:
+                data["powerProfiles"].append(match[2])
+                if match[1]: data["powerProfile"] = match[2]
+            if line.strip().startswith("Degraded:"):
+                reason = line.split(":", 1)[1].strip()
+                if reason != "no": data["powerDegraded"] = reason
+    elif shutil.which("busctl"):
+        _bus_status(data, run)
     data["powerProfilesAvailable"] = bool(data["powerProfile"] and data["powerProfiles"])
     return data
 
@@ -33,10 +65,13 @@ def set_profile(value, run):
         raise ConfigError("Unknown power mode")
     available = power_status(run)
     if not available["powerProfilesAvailable"]:
-        raise ConfigError("The power-profiles-daemon service is unavailable")
+        raise ConfigError("The power profiles service is unavailable")
     if value not in available["powerProfiles"]:
         raise ConfigError("This mode is not supported by the device")
-    run(["powerprofilesctl", "set", value])
+    if shutil.which("powerprofilesctl"):
+        run(["powerprofilesctl", "set", value])
+    else:
+        run(["busctl", "--system", "set-property", *PROFILES_BUS, "ActiveProfile", "s", value])
 
 
 def radios(root=Path("/sys/class/rfkill")):

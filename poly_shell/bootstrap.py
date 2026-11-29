@@ -148,9 +148,14 @@ def enable_services():
             # Enable it without restarting a user's current connection.
             subprocess.run(['sudo','systemctl','enable',unit],check=True)
         results.append(unit)
-    # Do not replace an existing power-management policy such as TLP.
-    tlp=subprocess.run(['systemctl','is-enabled','--quiet','tlp.service'],capture_output=True).returncode==0
-    if not tlp:
+    # Do not replace an existing power-management policy: TLP, or tuned / tuned-ppd (Fedora's default since 41,
+    # which serves the same power-profiles D-Bus API and conflicts with power-profiles-daemon). Without
+    # power-profiles-daemon installed there is nothing to enable, so skip it instead of failing the install.
+    def enabled(unit):
+        return subprocess.run(['systemctl','is-enabled','--quiet',unit],capture_output=True).returncode==0
+    other_policy=any(enabled(unit) for unit in ('tlp.service','tuned.service','tuned-ppd.service'))
+    ppd_installed=subprocess.run(['systemctl','cat','power-profiles-daemon.service'],capture_output=True).returncode==0
+    if not other_policy and ppd_installed:
         subprocess.run(['sudo','systemctl','enable','--now','power-profiles-daemon.service'],check=True)
     for unit in ('pipewire.socket','pipewire-pulse.socket','wireplumber.service'):
         subprocess.run(['systemctl','--user','enable','--now',unit],check=True)
