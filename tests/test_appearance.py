@@ -99,7 +99,7 @@ class AppearanceTests(unittest.TestCase):
 
     def test_stale_draft_is_rejected_instead_of_overwriting_another_window(self):
         appearance.apply(self.paths, {"barOpacity": 90}, expected=dict(DEFAULTS))
-        with self.assertRaisesRegex(ConfigError, "другом окне"):
+        with self.assertRaisesRegex(ConfigError, "another window"):
             appearance.apply(self.paths, {"windowRadius": 20}, expected=dict(DEFAULTS))
         self.assertEqual(visual_for(self.paths)["barOpacity"], 90)
 
@@ -116,7 +116,7 @@ class AppearanceTests(unittest.TestCase):
         before = {p: p.read_bytes() for p in files}
         old = visual_for(self.paths)
         self.apply_runtime.side_effect = [ConfigError("runtime failed"), None]
-        with self.assertRaisesRegex(ConfigError, "не сохранены"):
+        with self.assertRaisesRegex(ConfigError, "were not saved"):
             appearance.apply(self.paths, {"windowRadius": 30})
         self.assertEqual({p: p.read_bytes() for p in files}, before)
         self.assertEqual(self.apply_runtime.call_args.args[0], old)
@@ -273,7 +273,7 @@ class AppearanceTests(unittest.TestCase):
             if args[-1] == "decoration:rounding": return json.dumps({"int": 7})
             raise AssertionError("Should fail on first readback mismatch")
         with patch.object(appearance, "hypr", side_effect=reply), patch.dict("os.environ", {"HYPRLAND_INSTANCE_SIGNATURE": "fake"}):
-            with self.assertRaisesRegex(ConfigError, "не подтвердил"):
+            with self.assertRaisesRegex(ConfigError, "did not confirm"):
                 appearance.runtime_apply(deepcopy(DEFAULTS))
 
     def test_native_ipc_accepts_boolean_float_and_integer_reply_shapes(self):

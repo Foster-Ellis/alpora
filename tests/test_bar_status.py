@@ -23,7 +23,7 @@ class BarStatusTests(unittest.TestCase):
         result = self.evaluate('network(' + self.observation() + ')')
         self.assertEqual(result['kind'], 'wifi-disconnected')
         self.assertEqual(result['level'], 0)
-        self.assertIn('Нет подключения', result['label'])
+        self.assertIn('No connection', result['label'])
 
     def test_disabled_missing_and_hardware_blocked_radios(self):
         for changes, expected in ((dict(wifiEnabled=False), 'wifi-off'),
@@ -36,24 +36,24 @@ class BarStatusTests(unittest.TestCase):
         result = self.evaluate('network(' + self.observation(connecting=True) + ')')
         self.assertTrue(result['busy'])
         self.assertEqual(result['level'], 0)
-        self.assertNotIn('Есть интернет', result['label'])
+        self.assertNotIn('Internet available', result['label'])
 
     def test_wifi_signal_and_internet_are_independent(self):
         for strength, level in ((0, 0), (.1, 1), (.4, 2), (.9, 3)):
             with self.subTest(strength=strength):
                 result = self.evaluate('network(' + self.observation(connected=True, strength=strength) + ')')
                 self.assertEqual(result['level'], level)
-                self.assertIn('не проверен', result['label'])
+                self.assertIn('not checked', result['label'])
                 self.assertFalse(result['warning'])
         for connectivity in ('None', 'Limited', 'Portal'):
             result = self.evaluate('network(' + self.observation(connected=True, connectivity=connectivity) + ')')
             self.assertTrue(result['warning'])
-            self.assertNotIn('Есть интернет', result['label'])
+            self.assertNotIn('Internet available', result['label'])
 
     def test_wired_connection_survives_disabled_wifi(self):
         result = self.evaluate('network(' + self.observation(wifiEnabled=False, wiredConnected=True, connectivity='Full') + ')')
         self.assertEqual(result['kind'], 'wired')
-        self.assertIn('Есть интернет', result['label'])
+        self.assertIn('Internet available', result['label'])
 
     def test_audio_tracks_missing_sink_zero_mute_and_live_volume(self):
         for args, kind, level in (('false,false,1', 'audio-unavailable', 0),

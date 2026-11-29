@@ -102,25 +102,25 @@ class ShortcutTests(unittest.TestCase):
     def test_external_and_submap_bindings_cannot_be_overwritten(self):
         for binding in [dict(modmask=64,key='F8',submap=''),dict(modmask=64,key='F8',submap='resize')]:
             self.actual.append(binding)
-            with self.assertRaisesRegex(ConfigError,'Конфликт'):s.apply(self.paths,self.base+[self.custom()],self.base)
+            with self.assertRaisesRegex(ConfigError,'Conflicts with'):s.apply(self.paths,self.base+[self.custom()],self.base)
             self.actual.pop()
         self.assertEqual(self.reloads,0)
 
     def test_ambiguous_source_and_release_binding_cannot_be_disabled(self):
         duplicate=dict(self.actual[0],release=True);self.actual.append(duplicate)
         values=deepcopy(self.base);values[0]['enabled']=False
-        with self.assertRaisesRegex(ConfigError,'Конфликт'):s.apply(self.paths,values,self.base)
+        with self.assertRaisesRegex(ConfigError,'Conflicts with'):s.apply(self.paths,values,self.base)
         self.assertEqual(self.reloads,0)
 
     def test_stale_editor_rejected_without_overwriting_newer_state(self):
         s.apply(self.paths,self.base+[self.custom()],self.base)
         before=self.config.read_bytes()
-        with self.assertRaisesRegex(ConfigError,'другом окне'):s.apply(self.paths,self.base,self.base)
+        with self.assertRaisesRegex(ConfigError,'another window'):s.apply(self.paths,self.base,self.base)
         self.assertEqual(self.config.read_bytes(),before)
 
     def test_reload_failure_restores_all_files_and_reloads_previous_config(self):
         self.fail=True
-        with self.assertRaisesRegex(ConfigError,'отменены'):s.apply(self.paths,self.base+[self.custom()],self.base)
+        with self.assertRaisesRegex(ConfigError,'Changes reverted'):s.apply(self.paths,self.base+[self.custom()],self.base)
         self.assertEqual(self.config.read_text(),SOURCE)
         self.assertFalse((self.paths.config/'shortcuts.json').exists())
         self.assertFalse(self.config.with_name('poly-shell-shortcuts.lua').exists())
@@ -128,14 +128,14 @@ class ShortcutTests(unittest.TestCase):
 
     def test_missing_runtime_registration_also_rolls_back(self):
         self.missing=True
-        with self.assertRaisesRegex(ConfigError,'не зарегистрировал'):s.apply(self.paths,self.base+[self.custom()],self.base)
+        with self.assertRaisesRegex(ConfigError,'did not register'):s.apply(self.paths,self.base+[self.custom()],self.base)
         self.assertEqual(self.config.read_text(),SOURCE)
         self.assertEqual(self.reloads,2)
 
     def test_manual_generated_or_hook_changes_are_preserved(self):
         s.apply(self.paths,self.base+[self.custom()],self.base)
         generated=self.config.with_name('poly-shell-shortcuts.lua');generated.write_text('-- personal change\n')
-        with self.assertRaisesRegex(ConfigError,'вручную'):s.apply(self.paths,s.effective(self.paths),s.effective(self.paths))
+        with self.assertRaisesRegex(ConfigError,'by hand'):s.apply(self.paths,s.effective(self.paths),s.effective(self.paths))
         self.assertEqual(generated.read_text(),'-- personal change\n')
 
     def test_command_and_title_cannot_escape_lua_string(self):

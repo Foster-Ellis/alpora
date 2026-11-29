@@ -20,9 +20,9 @@ class LockscreenTests(unittest.TestCase):
         self.paths = Paths(root / 'config', root / 'state', root / 'runtime')
         self.snapshot = update_session(self.paths)
 
-    def test_russian_date_does_not_require_installed_locale(self):
-        self.assertEqual(lock_date(datetime(2026, 10, 19)), 'понедельник · 19 октября')
-        self.assertEqual(lock_date(datetime(2026, 1, 1)), 'четверг · 1 января')
+    def test_english_date_does_not_require_installed_locale(self):
+        self.assertEqual(lock_date(datetime(2026, 10, 19)), 'Monday · October 19')
+        self.assertEqual(lock_date(datetime(2026, 1, 1)), 'Thursday · January 1')
 
     def test_modes_update_colors_without_changing_theme(self):
         work = lock_style(self.snapshot)
