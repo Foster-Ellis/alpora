@@ -135,35 +135,7 @@ Singleton {
     function launch(name: string): void {
         const command = settings.apps ? settings.apps[name] : null;
         if (command && command.length)
-            launchDetached(command, "");
-    }
-
-    // Foster 2026-11-05: start apps in their own systemd scope. Detached children otherwise stay in
-    // poly-shell.service's cgroup, and restarting or crashing the shell (KillMode=control-group) killed
-    // them with it; that took down Claude Desktop once.
-    function scoped(command: var): var {
-        return ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--"].concat(command);
-    }
-
-    function launchDetached(command: var, workingDirectory: string): void {
-        if (!command || !command.length)
-            return;
-        if (workingDirectory)
-            Quickshell.execDetached({command: scoped(command), workingDirectory: workingDirectory});
-        else
-            Quickshell.execDetached(scoped(command));
-    }
-
-    function launchEntry(entry: var): void {
-        if (!entry)
-            return;
-        if (!entry.command || !entry.command.length) {
-            entry.execute();
-            return;
-        }
-        const terminal = settings.apps && settings.apps.terminal ? settings.apps.terminal : ["kitty"];
-        launchDetached(entry.runInTerminal ? terminal.concat(["-e"]).concat(entry.command) : entry.command,
-                       entry.workingDirectory || "");
+            Quickshell.execDetached(command);
     }
 
     function focusWorkspace(workspaceId: int): void {
