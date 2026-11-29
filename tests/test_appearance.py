@@ -29,7 +29,8 @@ class AppearanceTests(unittest.TestCase):
                        {"launcherCloseMs": -1}, {"widgetOpacity": "50"}, {"barTop": 65},
                        {"notificationShadow": 101}, {"widgetFadeMs": True},
                        {"windowGap": -1}, {"windowMargin": 129}, {"barLeft": 129},
-                       {"barRight": True}, {"barBottom": 129}):
+                       {"barRight": True}, {"barBottom": 129},
+                       {"touchpadScroll": 9}, {"mouseScroll": 301}, {"touchpadScroll": 1.5}):
             with self.subTest(values=values), self.assertRaises(ConfigError):
                 appearance.apply(self.paths, values)
         self.apply_runtime.assert_not_called()
@@ -288,6 +289,8 @@ class AppearanceTests(unittest.TestCase):
             "render:new_render_scheduling": {"bool": True},
             "general:gaps_in": {"css": "5 5 5 5"},
             "general:gaps_out": {"css": "12 12 12 12"},
+            "input:scroll_factor": {"float": 1.0},
+            "input:touchpad:scroll_factor": {"float": 1.0},
         }
         def reply(*args):
             if args[0] == "eval":
@@ -326,3 +329,33 @@ class AppearanceTests(unittest.TestCase):
         self.assertEqual(visual_for(self.paths), before)
         self.assertEqual(self.apply_runtime.call_args.args[0], before)
         self.assertIn("gaps_in = 0, gaps_out = 0", lua_for(dict(DEFAULTS, windowGap=0, windowMargin=0)))
+
+    def test_scroll_speed_reaches_hyprland_input_options(self):
+        lua = lua_for(dict(DEFAULTS, touchpadScroll=50, mouseScroll=200))
+        self.assertIn("input = { scroll_factor = 2.00, touchpad = { scroll_factor = 0.50 } } })", lua)
+        appearance.apply(self.paths, {"touchpadScroll": 35})
+        self.assertIn("touchpad = { scroll_factor = 0.35 }", appearance.generated_path(self.paths).read_text())
+        self.assertEqual(visual_for(self.paths)["touchpadScroll"], 35)
+
+    def test_scroll_readback_mismatch_is_not_reported_as_saved(self):
+        self.runtime.stop()
+        values = dict(DEFAULTS, touchpadScroll=50)
+        def reply(*args):
+            if args[0] == "eval": return "ok\n"
+            option = args[-1]
+            if option.startswith("general:gaps_"):
+                return json.dumps({"css": str(values["windowGap" if option.endswith("in") else "windowMargin"])})
+            if option == "input:touchpad:scroll_factor": return json.dumps({"float": 1.0})
+            mapping = {"decoration:rounding": 16, "decoration:active_opacity": 1.0,
+                       "decoration:inactive_opacity": 1.0, "decoration:blur:enabled": 1,
+                       "decoration:blur:size": 3, "decoration:blur:passes": 1,
+                       "render:new_render_scheduling": 1, "input:scroll_factor": 1.0}
+            return json.dumps({"float": mapping[option]})
+        with patch.object(appearance, "hypr", side_effect=reply), patch.dict("os.environ", {"HYPRLAND_INSTANCE_SIGNATURE": "fake"}):
+            with self.assertRaisesRegex(ConfigError, "input:touchpad:scroll_factor"):
+                appearance.runtime_apply(values)
+
+    def test_settings_window_defaults_match_the_backend(self):
+        catalog = (Path(__file__).resolve().parents[1] / "shell" / "AppearanceCatalog.js").read_text()
+        line = next(l for l in catalog.splitlines() if l.startswith("var defaults = "))
+        self.assertEqual(json.loads(line[len("var defaults = "):].rstrip(";")), DEFAULTS)

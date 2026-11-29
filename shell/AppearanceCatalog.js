@@ -1,6 +1,6 @@
 .pragma library
 // Shared UI metadata; backend validates every saved value.
-var defaults = {"windowRadius": 16, "barRadius": 20, "panelRadius": 20, "barOpacity": 75, "panelOpacity": 75, "launcherOpacity": 75, "activeOpacity": 100, "inactiveOpacity": 100, "blurEnabled": true, "blurSize": 3, "blurPasses": 1, "launcherRadius": 20, "widgetRadius": 16, "notificationRadius": 13, "widgetOpacity": 75, "notificationOpacity": 75, "panelPadding": 16, "launcherPadding": 18, "notificationPadding": 12, "barBorder": 1, "panelBorder": 1, "launcherBorder": 1, "widgetBorder": 1, "notificationBorder": 1, "barShadow": 20, "panelShadow": 20, "launcherShadow": 20, "widgetShadow": 0, "notificationShadow": 0, "panelOpenMs": 320, "panelCloseMs": 200, "launcherOpenMs": 320, "launcherCloseMs": 200, "widgetAnimations": true, "widgetFadeMs": 420, "barHeight": 40, "barMargin": 20, "barTop": 12, "barLeft": 20, "barRight": 20, "barBottom": 8, "windowGap": 5, "windowMargin": 12};
+var defaults = {"windowRadius": 16, "barRadius": 20, "panelRadius": 20, "barOpacity": 75, "panelOpacity": 75, "launcherOpacity": 75, "activeOpacity": 100, "inactiveOpacity": 100, "blurEnabled": true, "blurSize": 3, "blurPasses": 1, "launcherRadius": 20, "widgetRadius": 16, "notificationRadius": 13, "widgetOpacity": 75, "notificationOpacity": 75, "panelPadding": 16, "launcherPadding": 18, "notificationPadding": 12, "barBorder": 1, "panelBorder": 1, "launcherBorder": 1, "widgetBorder": 1, "notificationBorder": 1, "barShadow": 20, "panelShadow": 20, "launcherShadow": 20, "widgetShadow": 0, "notificationShadow": 0, "panelOpenMs": 320, "panelCloseMs": 200, "launcherOpenMs": 320, "launcherCloseMs": 200, "widgetAnimations": true, "widgetFadeMs": 420, "barHeight": 40, "barMargin": 20, "barTop": 12, "barLeft": 20, "barRight": 20, "barBottom": 8, "windowGap": 5, "windowMargin": 12, "touchpadScroll": 100, "mouseScroll": 100};
 
 var elements = [
  {id:"window",title:"Windows",icon:"window",description:"Spacing controls the window layout. Opacity affects all content, including text."},
@@ -8,11 +8,13 @@ var elements = [
  {id:"panel",title:"Menus",icon:"settings",description:"Quick settings, calendar and popup panels."},
  {id:"widget",title:"Widgets",icon:"devices",description:"Clock, weather and music cards on the desktop."},
  {id:"launcher",title:"Launcher",icon:"search",description:"Search and the app list, including the compact panel."},
- {id:"notification",title:"Notifications",icon:"bell",description:"Notification center cards and Mako popups. Shadow applies only in the center."}
+ {id:"notification",title:"Notifications",icon:"bell",description:"Notification center cards and Mako popups. Shadow applies only in the center."},
+ {id:"scroll",title:"Scrolling",icon:"mouse",description:"Scroll speed for the touchpad and the mouse wheel. 100 % is Hyprland's default."}
 ];
 function field(key,label,min,max,suffix) { return {key:key,label:label,min:min,max:max,suffix:suffix===undefined?" px":suffix}; }
 function groups(element) {
  var material=[],geometry=[],result=[];
+ if(element==="scroll") return [{title:"Scroll speed",icon:"mouse",fields:[field("touchpadScroll","Touchpad",10,300," %"),field("mouseScroll","Mouse wheel",10,300," %")]}];
  if(element==="window") {
   material=[field("activeOpacity","Active window",60,100," %"),field("inactiveOpacity","Inactive windows",60,100," %")];
   geometry=[field("windowRadius","Corner radius",0,32),field("windowMargin","From workspace edges",0,128),field("windowGap","Between windows (per side)",0,64)];

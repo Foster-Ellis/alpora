@@ -222,6 +222,8 @@ def runtime_apply(values):
         "render:new_render_scheduling": 1,
         "general:gaps_in": values["windowGap"],
         "general:gaps_out": values["windowMargin"],
+        "input:scroll_factor": values["mouseScroll"] / 100,
+        "input:touchpad:scroll_factor": values["touchpadScroll"] / 100,
     }
     for option, wanted in expected.items():
         data = json.loads(hypr("-j", "getoption", option))

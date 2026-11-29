@@ -19,6 +19,8 @@ DEFAULTS = {
     "barHeight": 40, "barMargin": 20, "barTop": 12,
     "barLeft": 20, "barRight": 20, "barBottom": 8,
     "windowGap": 5, "windowMargin": 12,
+    # Scroll speed in percent of Hyprland's default: 100 = scroll_factor 1.0.
+    "touchpadScroll": 100, "mouseScroll": 100,
 }
 LIMITS = {
     "windowRadius": (0, 32), "barRadius": (0, 20), "panelRadius": (0, 32),
@@ -32,6 +34,7 @@ LIMITS = {
     "widgetFadeMs": (0, 800),
     "barLeft": (0, 128), "barRight": (0, 128), "barBottom": (0, 128),
     "windowGap": (0, 64), "windowMargin": (0, 128),
+    "touchpadScroll": (10, 300), "mouseScroll": (10, 300),
 }
 LIMITS.update({prefix + "Border": (0, 3) for prefix in ("bar", "panel", "launcher", "widget", "notification")})
 LIMITS.update({prefix + "Shadow": (0, 100) for prefix in ("bar", "panel", "launcher", "widget", "notification")})
@@ -81,7 +84,9 @@ def lua_for(value):
             f"  active_opacity = {v['activeOpacity'] / 100:.2f},\n"
             f"  inactive_opacity = {v['inactiveOpacity'] / 100:.2f},\n"
             f"  blur = {{ enabled = {enabled}, size = {v['blurSize']}, passes = {v['blurPasses']} }},\n"
-            "} })\n"
+            "},\n"
+            f"input = {{ scroll_factor = {v['mouseScroll'] / 100:.2f}, "
+            f"touchpad = {{ scroll_factor = {v['touchpadScroll'] / 100:.2f} }} }} }})\n"
             '-- Keep frequently updated terminal text out of full-window alpha blur.\n'
             'hl.window_rule({ name = "poly-foot-performance", match = { class = "^foot$" }, no_blur = true, force_rgbx = true })\n'
             '-- Settings renders its own material; do not blur application content behind it.\n'

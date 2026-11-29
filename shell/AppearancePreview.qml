@@ -8,7 +8,7 @@ Rectangle {
  property string element: "panel"
  property bool dark: true
  readonly property var draft: AppearanceState.draft
- readonly property string prefix: element === "window" ? "panel" : element
+ readonly property string prefix: element === "window" || element === "scroll" ? "panel" : element
  readonly property int selectedRadius: draft[element === "window" ? "windowRadius" : prefix + "Radius"] || 0
  readonly property int selectedOpacity: draft[element === "window" ? "activeOpacity" : prefix + "Opacity"] || 0
  readonly property int selectedPadding: draft[prefix + "Padding"] === undefined ? 12 : draft[prefix + "Padding"]
