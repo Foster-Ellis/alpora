@@ -22,7 +22,10 @@ PanelWindow {
     readonly property int topMargin: Session.visual.barTop
     readonly property real uiScale: 1
     readonly property string screenName: modelData ? modelData.name : ""
-    readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
+    // Looked up in the live Hyprland.monitors list, not with Hyprland.monitorFor(): on a hot-plugged screen monitorFor()
+    // can run before Hyprland reports that screen, return null once and never look again (the bar then sat on
+    // workspace 1 forever). The list updates itself. (Claude for Foster, 2026-11-26)
+    readonly property var monitor: screen ? Hyprland.monitors.values.find(m => m.name === screen.name) ?? null : null
     readonly property int activeWorkspace: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : 1
     readonly property Item launcherSource: launcherButton
     readonly property Item clockSource: clockButton

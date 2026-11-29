@@ -22,7 +22,10 @@ PanelWindow {
     WlrLayershell.namespace: "poly-shell-dock"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    readonly property var monitor: modelData ? Hyprland.monitorFor(modelData) : null
+    // Looked up in the live Hyprland.monitors list, not with Hyprland.monitorFor(): on a hot-plugged screen monitorFor()
+    // can run before Hyprland reports that screen, return null once and never look again (the bar then sat on
+    // workspace 1 forever). The list updates itself. (Claude for Foster, 2026-11-26)
+    readonly property var monitor: modelData ? Hyprland.monitors.values.find(m => m.name === modelData.name) ?? null : null
     readonly property bool fullscreen: !!monitor && !!monitor.activeWorkspace && monitor.activeWorkspace.hasFullscreen
     readonly property bool launcherActive: BarState.selection.name === "launcher" && BarState.selection.origin === "dock"
         && !!modelData && BarState.selection.screen === modelData.name
