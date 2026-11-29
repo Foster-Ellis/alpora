@@ -109,4 +109,4 @@ function step(previous,elapsed,ctx) {
     }
     return s;
 }
-function label(mode) {return ({fly:"Летит к поверхности",perch:"Гуляет по краю",floor:"Гуляет по рабочему столу",return:"Возвращается",land:"Приземляется"})[mode]||"На панели";}
+function label(mode) {return ({fly:"Flying to a surface",perch:"Walking along the edge",floor:"Walking around the desktop",return:"Returning",land:"Landing"})[mode]||"On the bar";}

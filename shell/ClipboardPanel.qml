@@ -17,8 +17,8 @@ ColumnLayout {
     DayField {
         id: search
         Layout.fillWidth: true
-        placeholderText: "Поиск в истории…"
-        Accessible.name: "Поиск в буфере обмена"
+        placeholderText: "Search history…"
+        Accessible.name: "Search clipboard"
         onTextChanged: clips.currentIndex = 0
         onAccepted: panel.choose()
         Keys.onDownPressed: clips.currentIndex = Math.min(panel.entries.length - 1, clips.currentIndex + 1)
@@ -29,15 +29,15 @@ ColumnLayout {
         DayAction {
             id: pinnedOnly
             checkable: true; primary: checked
-            text: checked ? "Закреплённые" : "Все записи"
-            Accessible.name: "Показать только закреплённые"
+            text: checked ? "Pinned" : "All entries"
+            Accessible.name: "Show pinned only"
         }
         Item { Layout.fillWidth: true }
         Text { text: panel.entries.length + " / " + ClipboardState.entries.length; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11 }
         DayAction {
-            text: ClipboardState.paused ? "Продолжить" : "Пауза"
+            text: ClipboardState.paused ? "Resume" : "Pause"
             primary: ClipboardState.paused
-            Accessible.name: ClipboardState.paused ? "Возобновить запись истории" : "Приостановить запись истории"
+            Accessible.name: ClipboardState.paused ? "Resume history recording" : "Pause history recording"
             enabled: ClipboardState.ready && !ClipboardState.busy
             onClicked: ClipboardState.request("pause", "")
         }
@@ -45,7 +45,7 @@ ColumnLayout {
     Text {
         visible: !!ClipboardState.error || ClipboardState.paused
         Layout.fillWidth: true
-        text: ClipboardState.error || "Запись истории приостановлена"
+        text: ClipboardState.error || "History recording paused"
         textFormat: Text.PlainText; wrapMode: Text.Wrap
         color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11
     }
@@ -68,20 +68,20 @@ ColumnLayout {
             anchors.centerIn: parent; width: parent.width - 32; spacing: 10
             visible: panel.entries.length === 0
             Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "clipboard"; width: 32; height: 32 }
-            Text { width: parent.width; text: search.text || pinnedOnly.checked ? "Ничего не найдено" : "Здесь появится скопированное"; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 13 }
-            Text { width: parent.width; text: "Тексты и изображения · до 200 записей"; horizontalAlignment: Text.AlignHCenter; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11 }
+            Text { width: parent.width; text: search.text || pinnedOnly.checked ? "Nothing found" : "Copied items will appear here"; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 13 }
+            Text { width: parent.width; text: "Text and images · up to 200 entries"; horizontalAlignment: Text.AlignHCenter; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11 }
         }
     }
     RowLayout {
         Layout.fillWidth: true
-        Text { Layout.fillWidth: true; text: "Выбрать → Ctrl+V\n↑ ↓ — выбор · Enter — скопировать"; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 10 }
+        Text { Layout.fillWidth: true; text: "Select → Ctrl+V\n↑ ↓ — choose · Enter — copy"; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 10 }
         DayAction {
-            text: "Очистить историю"
-            Accessible.name: "Очистить историю, сохранив закреплённые"
+            text: "Clear history"
+            Accessible.name: "Clear history, keeping pinned entries"
             enabled: ClipboardState.ready && !ClipboardState.busy && ClipboardState.entries.some(e => !e.pinned)
             onClicked: ClipboardState.request("clear", "")
             ToolTip.visible: hovered
-            ToolTip.text: "Закреплённые записи останутся"
+            ToolTip.text: "Pinned entries will stay"
         }
     }
 }

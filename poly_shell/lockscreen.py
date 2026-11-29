@@ -9,10 +9,10 @@ from .state import ConfigError, ROOT, Paths, read_object
 
 def lock_date(now=None):
     now = now or datetime.now().astimezone()
-    days = ('понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье')
-    months = ('января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-              'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря')
-    return f'{days[now.weekday()]} · {now.day} {months[now.month - 1]}'
+    days = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
+    months = ('January', 'February', 'March', 'April', 'May', 'June',
+              'July', 'August', 'September', 'October', 'November', 'December')
+    return f'{days[now.weekday()]} · {months[now.month - 1]} {now.day}'
 
 
 def lock_style(snapshot):
@@ -54,7 +54,7 @@ def lock_style(snapshot):
         '$lockAmber = rgba(' + palette.get('secondary', '#c09d76')[1:] + 'ff)',
         f'$lockFont = {font}', f'$lockClockFont = {font} SemiBold',
         f'$lockClockFrame = {clock_frame}',
-        f'$lockTitle = {title} · СЕАНС ЗАБЛОКИРОВАН',
+        f'$lockTitle = {title} · SESSION LOCKED',
         f'$lockWallpaper = {image}',
         f'$lockDateCommand = "{ROOT / "bin/poly-shell"}" lock-date',
         '$lockMotion = ' + ('false' if snapshot['settings'].get('reducedMotion') else 'true'),

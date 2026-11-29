@@ -165,12 +165,7 @@ Singleton {
     function screenshot(): void {
         close();
         Session.closeQuickSettings();
-        screenshotDelay.restart();
-    }
-    Timer {
-        id: screenshotDelay
-        interval: 250
-        onTriggered: Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/hypr/screenshot.sh"])
+        ScreenshotState.open(); // Foster 2026-11-05: GNOME-style picker instead of going straight to drag-a-box.
     }
 
     Connections {
@@ -200,7 +195,9 @@ Singleton {
                     root.keyboardName = main.name;
                     const codes = main.layout.split(",");
                     const code = codes[main.active_layout_index] || "";
-                    root.layout = code === "us" ? "EN" : code.toUpperCase();
+                    // Foster 2026-11-05: US-International is his French-accents QWERTY layout, shown as FR.
+                    const variant = (main.variant || "").split(",")[main.active_layout_index] || "";
+                    root.layout = code === "us" ? (variant === "intl" ? "FR" : "EN") : code.toUpperCase();
                 } catch (failure) { console.warn("Keyboard status:", String(failure)); }
             }
         }
@@ -212,15 +209,15 @@ Singleton {
         printErrors: false
         onLoaded: {
             try { const data = JSON.parse(text()); if (Array.isArray(data.hidden)) root.hiddenHistory = data.hidden.filter(item => typeof item === "string"); }
-            catch (_) { root.notificationActionError = "Не удалось прочитать настройки истории"; }
+            catch (_) { root.notificationActionError = "Could not read the history settings"; }
         }
-        onSaveFailed: root.notificationActionError = "Не удалось сохранить настройки истории"
+        onSaveFailed: root.notificationActionError = "Could not save the history settings"
     }
     Process {
         id: notificationWriter
         stderr: StdioCollector { onStreamFinished: if (text.trim()) root.notificationActionError = text.trim() }
         onExited: exitCode => {
-            root.notificationActionError = exitCode === 0 ? "" : "Не удалось выполнить действие уведомления";
+            root.notificationActionError = exitCode === 0 ? "" : "Could not run the notification action";
             notificationDebounce.restart();
         }
     }
@@ -239,10 +236,10 @@ Singleton {
                     if (!Array.isArray(data)) throw new Error("Invalid notification list");
                     root.notifications = data; root.notificationReadError = "";
                 }
-                catch (_) { root.notificationReadError = "Не удалось получить уведомления Mako"; }
+                catch (_) { root.notificationReadError = "Could not get notifications from Mako"; }
             }
         }
-        onExited: exitCode => { if (exitCode !== 0) root.notificationReadError = "Mako недоступен"; }
+        onExited: exitCode => { if (exitCode !== 0) root.notificationReadError = "Mako unavailable"; }
     }
     Process {
         id: historyReader

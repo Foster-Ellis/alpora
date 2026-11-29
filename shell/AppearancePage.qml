@@ -21,7 +21,7 @@ ScrollView {
     required property var modelData
     Layout.fillWidth: true
     title: modelData.title; symbol: modelData.icon
-    description: modelData.title === "Материал" ? "100% — сплошной фон" : modelData.title === "Тень" ? "0% — без тени" : modelData.title === "Анимации" ? "0 мс — мгновенный переход" : root.element === "window" ? "Отступ на каждую сторону: 5 px дают 10 px между окнами. Внешний отступ — от рабочей области под баром. Для окон в раскладке." : root.element === "bar" && modelData.title === "Расположение" ? "Снизу резервируется свободное место для окон. Меню остаются рядом с баром." : ""
+    description: modelData.title === "Material" ? "100% — solid background" : modelData.title === "Shadow" ? "0% — no shadow" : modelData.title === "Animations" ? "0 ms — instant transition" : root.element === "window" ? "Gap on each side: 5 px gives 10 px between windows. The outer gap is measured from the work area below the bar. Applies to windows in the layout." : root.element === "bar" && modelData.title === "Position" ? "Free space is reserved below for windows. Menus stay next to the bar." : ""
     Repeater {
      model: group.modelData.fields
      AppearanceSlider {
@@ -34,23 +34,23 @@ ScrollView {
   }
   AppearanceSection {
    Layout.fillWidth: true; visible: root.element === "widget"
-   title: "Движение виджетов"; description: "Дополнительно учитывается переключатель в разделе «Виджеты»."; symbol: "music"
+   title: "Widget motion"; description: "The toggle in the Widgets section also applies."; symbol: "music"
    RowLayout {
     Layout.fillWidth: true
-    Text { Layout.fillWidth: true; text: "Декоративные анимации"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 12; wrapMode: Text.Wrap }
-    SettingsToggle { checked: !!AppearanceState.draft.widgetAnimations; enabled: !AppearanceState.busy; Accessible.name: "Декоративные анимации виджетов"; onToggled: AppearanceState.edit("widgetAnimations", checked) }
+    Text { Layout.fillWidth: true; text: "Decorative animations"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 12; wrapMode: Text.Wrap }
+    SettingsToggle { checked: !!AppearanceState.draft.widgetAnimations; enabled: !AppearanceState.busy; Accessible.name: "Decorative widget animations"; onToggled: AppearanceState.edit("widgetAnimations", checked) }
    }
   }
   AppearanceSection {
    Layout.fillWidth: true; visible: root.element === "window" || root.element === "panel" || root.element === "bar" || root.element === "launcher"
-   title: "Общее размытие"; description: "Размывает окна и содержимое под панелями."; symbol: "blur"
+   title: "Global blur"; description: "Blurs windows and content behind panels."; symbol: "blur"
    RowLayout {
     Layout.fillWidth: true
-    Text { Layout.fillWidth: true; text: "Размывать фон"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 12 }
-    SettingsToggle { checked: !!AppearanceState.draft.blurEnabled; enabled: !AppearanceState.busy; Accessible.name: "Общее размытие фона"; onToggled: AppearanceState.edit("blurEnabled", checked) }
+    Text { Layout.fillWidth: true; text: "Blur background"; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 12 }
+    SettingsToggle { checked: !!AppearanceState.draft.blurEnabled; enabled: !AppearanceState.busy; Accessible.name: "Global background blur"; onToggled: AppearanceState.edit("blurEnabled", checked) }
    }
-   AppearanceSlider { Layout.fillWidth: true; settingKey: "blurSize"; label: "Сила размытия"; minimum: 1; maximum: 8; suffix: ""; enabled: !!AppearanceState.draft.blurEnabled }
-   AppearanceSlider { Layout.fillWidth: true; settingKey: "blurPasses"; label: "Проходы"; minimum: 1; maximum: 2; suffix: ""; enabled: !!AppearanceState.draft.blurEnabled }
+   AppearanceSlider { Layout.fillWidth: true; settingKey: "blurSize"; label: "Blur strength"; minimum: 1; maximum: 8; suffix: ""; enabled: !!AppearanceState.draft.blurEnabled }
+   AppearanceSlider { Layout.fillWidth: true; settingKey: "blurPasses"; label: "Passes"; minimum: 1; maximum: 2; suffix: ""; enabled: !!AppearanceState.draft.blurEnabled }
   }
  }
 }

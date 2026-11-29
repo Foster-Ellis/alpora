@@ -22,7 +22,10 @@ PanelWindow {
     WlrLayershell.namespace: "poly-shell-dock"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    readonly property var monitor: modelData ? Hyprland.monitorFor(modelData) : null
+    // Looked up in the live Hyprland.monitors list, not with Hyprland.monitorFor(): on a hot-plugged screen monitorFor()
+    // can run before Hyprland reports that screen, return null once and never look again (the bar then sat on
+    // workspace 1 forever). The list updates itself. (Claude for Foster, 2026-11-26)
+    readonly property var monitor: modelData ? Hyprland.monitors.values.find(m => m.name === modelData.name) ?? null : null
     readonly property bool fullscreen: !!monitor && !!monitor.activeWorkspace && monitor.activeWorkspace.hasFullscreen
     readonly property bool launcherActive: BarState.selection.name === "launcher" && BarState.selection.origin === "dock"
         && !!modelData && BarState.selection.screen === modelData.name
@@ -113,7 +116,7 @@ PanelWindow {
                     id: applications
                     width: 56; height: 64; padding: 0
                     hoverEnabled: true; focusPolicy: Qt.NoFocus
-                    Accessible.name: "Все приложения"
+                    Accessible.name: "All apps"
                     onHoveredChanged: {
                         if (hovered) { dock.hoverItem = applications; dock.hoverId = ""; }
                         else if (dock.hoverItem === applications) dock.hoverItem = null;
@@ -173,7 +176,7 @@ PanelWindow {
         Text {
             id: labelText
             anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
-            text: dock.hoveredGroup ? dock.hoveredGroup.name + (dock.hoveredGroup.windows.length > 1 ? " · " + dock.hoveredGroup.windows.length + " окна" : "") : "Все приложения"
+            text: dock.hoveredGroup ? dock.hoveredGroup.name + (dock.hoveredGroup.windows.length > 1 ? " · " + dock.hoveredGroup.windows.length + " windows" : "") : "All apps"
             textFormat: Text.PlainText; elide: Text.ElideRight
             color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 11
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
@@ -197,7 +200,7 @@ PanelWindow {
                 Layout.fillWidth: true; spacing: 10
                 Image { source: contextMenu.item ? DockState.iconSource(contextMenu.item) : ""; Layout.preferredWidth: 28; Layout.preferredHeight: 28; sourceSize: Qt.size(56, 56) }
                 Text { Layout.fillWidth: true; text: contextMenu.item ? contextMenu.item.name : ""; textFormat: Text.PlainText; elide: Text.ElideRight; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 13 }
-                BarButton { symbol: "close"; hint: "Закрыть меню"; onClicked: dock.contextId = "" }
+                BarButton { symbol: "close"; hint: "Close menu"; onClicked: dock.contextId = "" }
             }
             ListView {
                 id: windows
@@ -211,12 +214,12 @@ PanelWindow {
                     required property var modelData
                     width: windows.width; height: 45; padding: 8
                     hoverEnabled: true; focusPolicy: Qt.NoFocus
-                    Accessible.name: modelData.title + ", стол " + modelData.workspace.name
+                    Accessible.name: modelData.title + ", workspace " + modelData.workspace.name
                     background: Rectangle { radius: Math.min(9, Session.visual.panelRadius); color: PolyTheme.Theme.withAlpha(Session.accent, windowButton.hovered ? 0.18 : windowButton.modelData.active ? 0.09 : 0) }
                     contentItem: Column {
                         spacing: 3
                         Text { width: parent.width; text: windowButton.modelData.title; textFormat: Text.PlainText; elide: Text.ElideRight; color: Session.foreground; font.family: Session.fontFamily; font.pixelSize: 11 }
-                        Text { width: parent.width; text: "Стол " + windowButton.modelData.workspace.name + (windowButton.modelData.active ? " · активно" : ""); color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 9 }
+                        Text { width: parent.width; text: "Workspace " + windowButton.modelData.workspace.name + (windowButton.modelData.active ? " · active" : ""); color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 9 }
                     }
                     onClicked: { DockState.focus(modelData); dock.contextId = ""; }
                 }
@@ -224,20 +227,20 @@ PanelWindow {
             Text {
                 visible: contextMenu.windowCount === 0
                 Layout.fillWidth: true; Layout.fillHeight: true
-                text: "Приложение ещё не запущено"; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11
+                text: "The app is not running yet"; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: PolyTheme.Theme.withAlpha(Session.muted, 0.2) }
             DayAction {
                 visible: !!contextMenu.item && !!contextMenu.item.entry
                 Layout.fillWidth: true
-                text: "Открыть приложение"
+                text: "Open app"
                 onClicked: { DockState.launch(dock.contextId); dock.contextId = ""; }
             }
             DayAction {
                 visible: !!contextMenu.item && !!contextMenu.item.entry
                 Layout.fillWidth: true
-                text: contextMenu.item && contextMenu.item.pinned ? "Убрать из избранного" : "Закрепить в доке"
+                text: contextMenu.item && contextMenu.item.pinned ? "Remove from favorites" : "Pin to dock"
                 onClicked: { const id = dock.contextId; dock.contextId = ""; DockState.togglePin(id); }
             }
         }

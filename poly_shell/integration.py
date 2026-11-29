@@ -71,12 +71,12 @@ def settings_desktop_plan():
         return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"').replace("`", "\\`").replace("$", "\\$").replace("%", "%%") + '"'
     # A separate desktop ID gives the normal settings window its own icon.
     target = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "applications/poly-shell-settings.desktop"
-    text = ("[Desktop Entry]\nType=Application\nName=Настройки Poly\n"
-            "GenericName=Настройки рабочего стола\nComment=Внешний вид рабочего стола Poly Shell\n"
+    text = ("[Desktop Entry]\nType=Application\nName=Poly Settings\n"
+            "GenericName=Desktop Settings\nComment=Poly Shell desktop appearance\n"
             f"Exec={quote(ROOT / 'bin/poly-shell')} settings\n"
             f"Icon={ROOT / 'assets/settings-app.svg'}\n"
             "Terminal=false\nCategories=Settings;DesktopSettings;\n"
-            "Keywords=Poly;Alpine;appearance;blur;theme;настройки;оформление;\n"
+            "Keywords=Poly;Alpine;appearance;blur;theme;settings;styling;\n"
             "StartupWMClass=poly-shell-settings\nStartupNotify=false\n")
     if target.exists() and target.read_text() != text:
         raise ConfigError(f"Existing settings launcher differs; preserved: {target}")

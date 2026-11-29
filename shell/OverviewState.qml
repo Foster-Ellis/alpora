@@ -140,8 +140,7 @@ Singleton {
         return entry ? AppCatalog.iconSource(entry) : Quickshell.iconPath(client.class || "", "application-x-executable");
     }
     function windowLabel(count: int): string {
-        const end = count % 10, tens = count % 100;
-        return count + " " + (end === 1 && tens !== 11 ? "окно" : end >= 2 && end <= 4 && (tens < 12 || tens > 14) ? "окна" : "окон");
+        return count + " " + (count === 1 ? "window" : "windows");
     }
     function navigate(delta: int): void { selected = Math.max(0, Math.min(workspaces.length - 1, selected + delta)); }
     function run(next: string, id: int, address: string): void {
@@ -149,7 +148,7 @@ Singleton {
         const ws = workspaces.find(w => w.id === id);
         const client = clients.find(c => c.address === address && c.mapped && !c.hidden);
         if (!ws || (next !== "workspace" && !client)) return;
-        if (next === "move" && client.pinned) { error = "Закреплённое окно сначала нужно открепить"; return; }
+        if (next === "move" && client.pinned) { error = "Unpin the window first"; return; }
         const command = Geometry.dispatch(next, ws, address, Hyprland.usingLua);
         if (!command) return;
         action = next; response = ""; error = "";
@@ -186,11 +185,11 @@ Singleton {
                     if (!Array.isArray(result)) throw new Error("invalid clients");
                     if (!root.dragging) root.clients = result;
                     else root.refreshPending = true;
-                } catch (_) { root.error = "Не удалось получить список окон"; }
+                } catch (_) { root.error = "Couldn't get the window list"; }
             }
         }
         onExited: exitCode => {
-            if (exitCode !== 0) root.error = "Hyprland не ответил на запрос окон";
+            if (exitCode !== 0) root.error = "Hyprland did not respond to the window request";
             if (root.refreshPending && !root.dragging) refreshDelay.restart();
         }
     }
@@ -200,7 +199,7 @@ Singleton {
         stderr: StdioCollector { onStreamFinished: if (text.trim()) root.error = text.trim() }
         onExited: exitCode => {
             if (exitCode !== 0 || root.response !== "ok") {
-                root.error = root.error || root.response || "Не удалось выполнить действие";
+                root.error = root.error || root.response || "Couldn't complete the action";
                 root.opened = true;
                 root.animateTo(1, Motion.openMs);
             }

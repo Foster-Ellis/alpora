@@ -50,5 +50,5 @@ function step(previous, elapsed, context) {
     return state;
 }
 function labels() {
-    return {walk:"Гуляет", look:"Наблюдает", stretch:"Разминает шарниры", service:"Проверяет механизмы", catch:"Ловит искры", balance:"Держит равновесие", sit:"Отдыхает", nap:"Дремлет", dance:"Танцует под музыку", charge:"Заряжается", greet:"Приветствует тебя"};
+    return {walk:"Strolling", look:"Looking around", stretch:"Stretching its joints", service:"Checking its mechanisms", catch:"Catching sparks", balance:"Keeping its balance", sit:"Resting", nap:"Napping", dance:"Dancing to the music", charge:"Charging", greet:"Greeting you"};
 }

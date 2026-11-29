@@ -17,7 +17,10 @@ Scope {
     readonly property bool visible: !!modelData && Session.loaded && WidgetState.loaded && modelData.name === targetScreen && (config.clock.enabled || config.weather.enabled || config.music.enabled)
     function bounds(kind: string): var { return Geometry.bounds(kind, config[kind], width, height, safeTop); }
     property var clients: []
-    readonly property var monitor: modelData ? Hyprland.monitorFor(modelData) : null
+    // Looked up in the live Hyprland.monitors list, not with Hyprland.monitorFor(): on a hot-plugged screen monitorFor()
+    // can run before Hyprland reports that screen, return null once and never look again (the bar then sat on
+    // workspace 1 forever). The list updates itself. (Claude for Foster, 2026-11-26)
+    readonly property var monitor: modelData ? Hyprland.monitors.values.find(m => m.name === modelData.name) ?? null : null
     function exposed(kind: string): bool {
         if (!modelData) return false;
         const b = bounds(kind);

@@ -1,5 +1,5 @@
 [Icon Theme]
-Name=Лунное озеро
+Name=Moon Lake
 Comment=Faceted Alpine folders with inherited application icons
 Inherits=Papirus-Dark,Adwaita,hicolor
 Directories=scalable/places,scalable/apps

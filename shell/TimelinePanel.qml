@@ -27,7 +27,7 @@ ColumnLayout {
         value: TimelineState.minute
         enabled: TimelineState.active && TimelineState.loaded
         wheelEnabled: true; live: true
-        Accessible.name: "Время суток для обоев"
+        Accessible.name: "Time of day for the wallpaper"
         onMoved: TimelineState.move(value)
         onPressedChanged: { TimelineState.dragging = pressed; if (!pressed) TimelineState.commit(); }
         background: Rectangle {

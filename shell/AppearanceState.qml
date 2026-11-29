@@ -34,12 +34,12 @@ Singleton {
         if (busy) return;
         const next = Object.assign({}, draft);
         Catalog.keys(element).forEach(key => next[key] = defaults[key]);
-        draft = next; error = ""; message = "Параметры элемента сброшены. Нажми «Применить».";
+        draft = next; error = ""; message = "Element settings reset. Click Apply.";
     }
     function reset(): void {
         if (busy) return;
         draft = Object.assign({}, defaults);
-        message = "Исходный пресет выбран. Нажми «Применить», чтобы сохранить.";
+        message = "Default preset selected. Click Apply to save.";
         error = "";
     }
     function cancel(): void {
@@ -58,7 +58,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 try { root.result = JSON.parse(text); }
-                catch (failure) { root.error = "Не удалось прочитать результат сохранения."; }
+                catch (failure) { root.error = "Couldn't read the save result."; }
             }
         }
         stderr: StdioCollector {
@@ -70,8 +70,8 @@ Singleton {
                 root.draft = Object.assign({}, root.result.values);
                 root.defaults = root.result.defaults;
                 root.error = "";
-                root.message = "Сохранено · применяется сразу и после входа в систему";
-            } else if (!root.error) root.error = "Не удалось применить настройки. Предыдущий вид сохранён.";
+                root.message = "Saved · applied now and after you sign in";
+            } else if (!root.error) root.error = "Couldn't apply the settings. The previous look is kept.";
         }
     }
     Connections {

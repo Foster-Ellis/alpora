@@ -25,11 +25,11 @@ Singleton {
                 if (value.version !== 1 || typeof value.enabled !== "boolean") throw new Error("invalid preferences");
                 root.enabled = value.enabled;
                 root.error = "";
-            } catch (_) { root.error = "Не удалось прочитать настройки живого пейзажа"; }
+            } catch (_) { root.error = "Couldn't read the live landscape settings"; }
             root.loaded = true;
         }
         onLoadFailed: root.loaded = true
-        onSaveFailed: root.error = "Не удалось сохранить режим пейзажа"
+        onSaveFailed: root.error = "Couldn't save the landscape mode"
     }
     IpcHandler {
         target: "landscape"

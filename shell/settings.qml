@@ -21,21 +21,21 @@ ShellRoot {
     property string wallpaperPath: Quickshell.env("POLY_SHELL_ASSETS") + "/wallpapers/alpine-dawn.png"
     readonly property url wallpaperUrl: "file://" + encodeURI(wallpaperPath).replace(/#/g, "%23").replace(/\?/g, "%3F")
     readonly property var navigation: [
-        {group: "ОСНОВНОЕ", key: "overview", title: "Обзор", icon: "home", words: "главная режим тема"},
-        {group: "", key: "wifi", title: "Wi-Fi", icon: "wifi", words: "интернет сеть вайфай"},
-        {group: "", key: "bluetooth", title: "Bluetooth", icon: "bluetooth", words: "блютуз наушники"},
-        {group: "РАБОЧИЙ СТОЛ", key: "monitors", title: "Мониторы", icon: "monitor", words: "экран разрешение масштаб яркость"},
-        {group: "", key: "wallpaper", title: "Темы и обои", icon: "wallpaper", words: "фон картинка палитра тема цвета"},
-        {group: "", key: "appearance", title: "Внешний вид", icon: "palette", words: "тема скругления прозрачность размытие"},
-        {group: "", key: "widgets", title: "Виджеты", icon: "devices", words: "часы погода музыка положение рабочий стол робот грань персонаж компаньон"},
-        {group: "", key: "panel", title: "Панель и меню", icon: "panel", words: "бар"},
-        {group: "СИСТЕМА", key: "sound", title: "Звук", icon: "volume", words: "микрофон громкость динамики"},
-        {group: "", key: "power", title: "Питание", icon: "battery", words: "батарея энергия"},
-        {group: "", key: "notifications", title: "Уведомления", icon: "bell", words: "не беспокоить"},
-        {group: "", key: "input", title: "Горячие клавиши", icon: "mouse", words: "клавиатура сочетания бинды shortcuts hotkeys ввод"}
+        {group: "GENERAL", key: "overview", title: "Overview", icon: "home", words: "home main mode theme"},
+        {group: "", key: "wifi", title: "Wi-Fi", icon: "wifi", words: "internet network wifi"},
+        {group: "", key: "bluetooth", title: "Bluetooth", icon: "bluetooth", words: "bluetooth headphones"},
+        {group: "DESKTOP", key: "monitors", title: "Monitors", icon: "monitor", words: "screen display resolution scale brightness"},
+        {group: "", key: "wallpaper", title: "Themes and wallpapers", icon: "wallpaper", words: "background picture palette theme colors"},
+        {group: "", key: "appearance", title: "Appearance", icon: "palette", words: "theme rounding corners transparency blur"},
+        {group: "", key: "widgets", title: "Widgets", icon: "devices", words: "clock weather music position desktop robot facet character companion"},
+        {group: "", key: "panel", title: "Panel and menu", icon: "panel", words: "bar"},
+        {group: "SYSTEM", key: "sound", title: "Sound", icon: "volume", words: "microphone volume speakers audio"},
+        {group: "", key: "power", title: "Power", icon: "battery", words: "battery energy"},
+        {group: "", key: "notifications", title: "Notifications", icon: "bell", words: "do not disturb"},
+        {group: "", key: "input", title: "Keyboard shortcuts", icon: "mouse", words: "keyboard combinations keybinds shortcuts hotkeys input"}
     ]
-    readonly property string pageTitle: page === "modes" ? "Режим работы" : page === "devices" ? "Устройства" : (navigation.find(n => n.key === page) || {}).title || "Настройки"
-    function navigate(next: string): void { if (root.page === "input" && next !== "input" && ShortcutsState.editingForm) {root.statusMessage="Заверши редактирование горячей клавиши кнопкой «Готово» или «Отменить редактирование»";return;} root.statusMessage=""; root.page = next; search.text = ""; root.statusMessage = ""; }
+    readonly property string pageTitle: page === "modes" ? "Operating mode" : page === "devices" ? "Devices" : (navigation.find(n => n.key === page) || {}).title || "Settings"
+    function navigate(next: string): void { if (root.page === "input" && next !== "input" && ShortcutsState.editingForm) {root.statusMessage="Finish editing the shortcut with “Done” or “Cancel editing”";return;} root.statusMessage=""; root.page = next; search.text = ""; root.statusMessage = ""; }
     function close(): void {
         if (AppearanceState.busy || ThemeState.busy || WidgetState.busy || ShortcutsState.busy || wallpaperWriter.running) return;
         if (AppearanceState.dirty || ThemeState.dirty || WidgetState.dirty || ShortcutsState.dirty || ShortcutsState.editingForm) root.confirmClose = true;
@@ -55,7 +55,7 @@ ShellRoot {
     }
     function setWallpaper(path: string): void {
         if (wallpaperWriter.running) return;
-        root.statusMessage = "Применяю обои…";
+        root.statusMessage = "Applying wallpaper…";
         wallpaperWriter.command = [Session.controller, "wallpaper", path];
         wallpaperWriter.running = true;
     }
@@ -75,7 +75,7 @@ ShellRoot {
     Process {
         id: monitorReader
         command: ["hyprctl", "-j", "monitors"]
-        stdout: StdioCollector { onStreamFinished: { try { root.monitors = JSON.parse(text); } catch (_) { root.statusMessage = "Не удалось прочитать список мониторов"; } } }
+        stdout: StdioCollector { onStreamFinished: { try { root.monitors = JSON.parse(text); } catch (_) { root.statusMessage = "Couldn't read the monitor list"; } } }
     }
     Connections {
         target: Hyprland
@@ -86,13 +86,13 @@ ShellRoot {
     Process {
         id: wallpaperWriter
         stderr: StdioCollector { onStreamFinished: if (text.trim()) root.statusMessage = text.trim().replace(/^poly-shell: /, "") }
-        onExited: exitCode => { if (exitCode === 0) root.statusMessage = "Обои сохранены"; else if (root.statusMessage === "Применяю обои…") root.statusMessage = "Не удалось применить обои"; }
+        onExited: exitCode => { if (exitCode === 0) root.statusMessage = "Wallpaper saved"; else if (root.statusMessage === "Applying wallpaper…") root.statusMessage = "Couldn't apply wallpaper"; }
     }
     FileDialog {
         id: wallpaperDialog
         parentWindow: settingsWindow.contentItem.Window.window
-        title: "Выбрать обои"
-        nameFilters: ["Изображения (*.png *.jpg *.jpeg *.webp)"]
+        title: "Choose wallpaper"
+        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
         onAccepted: ThemeState.importImage(decodeURIComponent(String(selectedFile).replace(/^file:\/\//, "")))
     }
     Component.onCompleted: { monitorReader.running = true; Desktop.request("status", ""); }
@@ -100,7 +100,7 @@ ShellRoot {
     FloatingWindow {
         // qmllint enable uncreatable-type
         id: settingsWindow
-        title: "Настройки · ALPORA"
+        title: "Settings · ALPORA"
         // A normal application window: the compositor tiles, floats, maximizes or
         // fullscreens it. 1100x800 is only the preferred size when floated; the
         // minimum still fits a 1366x768 work area and pages scroll below their
@@ -135,7 +135,7 @@ ShellRoot {
                             Column {
                                 spacing: 5
                                 Text { text: "ALPORA"; color: PolyTheme.Theme.color("#edf1f5"); font.family: Session.fontFamily; font.pixelSize: 22; font.letterSpacing: 2 }
-                                Text { text: "Настройки"; color: PolyTheme.Theme.color("#c2c8d1"); font.family: Session.fontFamily; font.pixelSize: 12 }
+                                Text { text: "Settings"; color: PolyTheme.Theme.color("#c2c8d1"); font.family: Session.fontFamily; font.pixelSize: 12 }
                             }
                         }
                     }
@@ -143,7 +143,7 @@ ShellRoot {
                         id: search
                         Layout.fillWidth: true; implicitHeight: 36
                         leftPadding: 37; rightPadding: 10
-                        placeholderText: "Поиск настроек"; color: PolyTheme.Theme.color("#eef1f5"); placeholderTextColor: PolyTheme.Theme.color("#aeb7c1")
+                        placeholderText: "Search settings"; color: PolyTheme.Theme.color("#eef1f5"); placeholderTextColor: PolyTheme.Theme.color("#aeb7c1")
                         font.family: Session.fontFamily; font.pixelSize: 11; selectByMouse: true
                         background: Rectangle { radius: 11; color: PolyTheme.Theme.color("#503d4349"); border.width: 1; border.color: search.activeFocus ? PolyTheme.Theme.color("#a7be92") : PolyTheme.Theme.color("#50575b") }
                         Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: "search"; width: 18; height: 18 }
@@ -177,7 +177,7 @@ ShellRoot {
                                     SettingsNav { width: parent.width; text: navEntry.modelData.title; symbol: navEntry.modelData.icon; selected: root.page === navEntry.modelData.key; onClicked: root.navigate(navEntry.modelData.key) }
                                 }
                             }
-                            Text { width: parent.width; topPadding: 14; text: "Ничего не найдено"; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 12; visible: !!search.text && !root.navigation.some(n => (n.title + " " + n.words).toLowerCase().includes(search.text.trim().toLowerCase())) }
+                            Text { width: parent.width; topPadding: 14; text: "Nothing found"; color: Session.muted; font.family: Session.fontFamily; font.pixelSize: 12; visible: !!search.text && !root.navigation.some(n => (n.title + " " + n.words).toLowerCase().includes(search.text.trim().toLowerCase())) }
                         }
                     }
                     SettingsCard {
@@ -189,7 +189,7 @@ ShellRoot {
                             ColumnLayout {
                                 Layout.fillWidth: true; spacing: 5
                                 Text { text: PolyTheme.Theme.label; color: PolyTheme.Theme.color("#bbceaa"); font.family: Session.fontFamily; font.pixelSize: 12; font.letterSpacing: 1 }
-                                Text { text: "Текущая тема"; color: PolyTheme.Theme.color("#b4bec6"); font.family: Session.fontFamily; font.pixelSize: 10 }
+                                Text { text: "Current theme"; color: PolyTheme.Theme.color("#b4bec6"); font.family: Session.fontFamily; font.pixelSize: 10 }
                             }
                             Icon { name: "chevron-right"; Layout.preferredWidth: 14; Layout.preferredHeight: 14 }
                         }
@@ -207,9 +207,9 @@ ShellRoot {
                     Column {
                         y: 8; width: parent.width - 48; spacing: 8
                         Text { id: pageTitleText; width: parent.width; elide: Text.ElideRight; text: root.pageTitle; color: PolyTheme.Theme.color("#f2f3f6"); font.family: Session.fontFamily; font.pixelSize: 28; font.weight: Font.Medium }
-                        Text { id: pageSubtitleText; width: parent.width; elide: Text.ElideRight; text: root.page === "overview" ? "Твой рабочий стол — под тебя" : root.page === "wallpaper" ? "Выбери пейзаж — получи свою палитру" : root.page === "appearance" ? "Настрой каждый элемент под себя" : "Настрой всё так, как удобно тебе"; color: PolyTheme.Theme.color("#bdc6d2"); font.family: Session.fontFamily; font.pixelSize: 13 }
+                        Text { id: pageSubtitleText; width: parent.width; elide: Text.ElideRight; text: root.page === "overview" ? "Your desktop, made for you" : root.page === "wallpaper" ? "Pick a landscape, get your own palette" : root.page === "appearance" ? "Customize every element" : "Set everything up the way you like"; color: PolyTheme.Theme.color("#bdc6d2"); font.family: Session.fontFamily; font.pixelSize: 13 }
                     }
-                    IconButton { anchors.right: parent.right; anchors.top: parent.top; symbol: "close"; hint: "Закрыть настройки"; onClicked: root.close() }
+                    IconButton { anchors.right: parent.right; anchors.top: parent.top; symbol: "close"; hint: "Close settings"; onClicked: root.close() }
                     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: PolyTheme.Theme.color("#34545e62") }
                 }
                 ScrollView {
@@ -255,12 +255,12 @@ ShellRoot {
             MouseArea { anchors.fill: parent }
             SettingsCard {
                 anchors.centerIn: parent; width: 430; height: 190
-                Text { text: "Закрыть без сохранения?"; color: PolyTheme.Theme.color("#f0f2f5"); font.family: Session.fontFamily; font.pixelSize: 19 }
-                Text { Layout.fillWidth: true; text: "Изменения настроек ещё не применены."; color: PolyTheme.Theme.color("#c2c9d1"); font.family: Session.fontFamily; font.pixelSize: 13; wrapMode: Text.Wrap }
+                Text { text: "Close without saving?"; color: PolyTheme.Theme.color("#f0f2f5"); font.family: Session.fontFamily; font.pixelSize: 19 }
+                Text { Layout.fillWidth: true; text: "Your settings changes haven't been applied yet."; color: PolyTheme.Theme.color("#c2c9d1"); font.family: Session.fontFamily; font.pixelSize: 13; wrapMode: Text.Wrap }
                 RowLayout {
                     Layout.fillWidth: true
-                    AppearanceButton { Layout.fillWidth: true; text: "Остаться"; symbol: "chevron-left"; primary: true; onClicked: root.confirmClose = false }
-                    AppearanceButton { Layout.fillWidth: true; text: "Закрыть"; symbol: "close"; onClicked: Qt.quit() }
+                    AppearanceButton { Layout.fillWidth: true; text: "Stay"; symbol: "chevron-left"; primary: true; onClicked: root.confirmClose = false }
+                    AppearanceButton { Layout.fillWidth: true; text: "Close"; symbol: "close"; onClicked: Qt.quit() }
                 }
             }
         }

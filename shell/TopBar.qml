@@ -22,7 +22,10 @@ PanelWindow {
     readonly property int topMargin: Session.visual.barTop
     readonly property real uiScale: 1
     readonly property string screenName: modelData ? modelData.name : ""
-    readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
+    // Looked up in the live Hyprland.monitors list, not with Hyprland.monitorFor(): on a hot-plugged screen monitorFor()
+    // can run before Hyprland reports that screen, return null once and never look again (the bar then sat on
+    // workspace 1 forever). The list updates itself. (Claude for Foster, 2026-11-26)
+    readonly property var monitor: screen ? Hyprland.monitors.values.find(m => m.name === screen.name) ?? null : null
     readonly property int activeWorkspace: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : 1
     readonly property Item launcherSource: launcherButton
     readonly property Item clockSource: clockButton
@@ -142,7 +145,7 @@ PanelWindow {
                     if (hovered && !bar.launcherPreviewBlocked) BarState.previewLauncher(bar.screenName);
                     else if (!hovered && bar.launcherPreviewBlocked) appLauncher.closePreviewOutside();
                 }
-                hint: "Открыть приложения"
+                hint: "Open apps"
                 highlighted: BarState.popup === "launcher" && BarState.popupScreen === bar.screenName
                 contentItem: Item {
                     FacetedMark {
@@ -174,7 +177,7 @@ PanelWindow {
             width: Math.max(76, Math.min(440, surface.width - 2 * Math.max(leftGroup.width + 12, rightGroup.width + 12) - 24 - (TimelineState.active ? 88 : 0)))
             height: parent.height - 2
             padding: 0; hoverEnabled: true; focusPolicy: Qt.StrongFocus
-            Accessible.name: "Календарь — " + Qt.formatDateTime(ClockState.date, "HH:mm, d MMMM")
+            Accessible.name: "Calendar — " + Qt.formatDateTime(ClockState.date, "HH:mm, MMMM d")
             background: Item {
                 id: clockBackground
                 // One outline drives both the frame and the landscape mask.
@@ -243,7 +246,7 @@ PanelWindow {
                 }
                 Text {
                     width: clockButton.width
-                    text: ClockState.date.toLocaleDateString(Qt.locale("ru_RU"), "ddd  ·  d MMMM").toUpperCase()
+                    text: ClockState.date.toLocaleDateString(Qt.locale("en_US"), "ddd  ·  MMMM d").toUpperCase()
                     color: PolyTheme.Theme.color("#b8c7b0")
                     font.family: Session.fontFamily
                     font.pixelSize: 8
@@ -273,7 +276,7 @@ PanelWindow {
                 width: 32; height: 30
                 hoverEnabled: true; focusPolicy: Qt.StrongFocus; padding: 0
                 enabled: BarState.keyboardName.length > 0
-                Accessible.name: "Раскладка " + BarState.layout + " — переключить"
+                Accessible.name: "Keyboard layout " + BarState.layout + " — switch"
                 background: Rectangle {
                     radius: 8; color: layoutButton.hovered || layoutButton.visualFocus ? PolyTheme.Theme.color("#353e39") : "transparent"
                     Behavior on color { ColorAnimation { duration: Motion.responseMs } }
@@ -293,14 +296,14 @@ PanelWindow {
             BarButton {
                 id: trayButton
                 visible: BarState.hiddenTray.length > 0 || (bar.compact && BarState.trayItems.length > 0)
-                symbol: "chevron-down"; hint: "Фоновые приложения"
+                symbol: "chevron-down"; hint: "Background apps"
                 highlighted: BarState.popup === "tray" && BarState.popupScreen === bar.screenName
                 onClicked: bar.openPanel("tray", trayButton)
             }
             BarButton {
                 id: clipboardButton
                 onHoveredChanged: if (hovered) BarState.previewClipboard(bar.screenName)
-                symbol: "clipboard"; hint: "Буфер обмена · Super+V"
+                symbol: "clipboard"; hint: "Clipboard · Super+V"
                 highlighted: BarState.popup === "clipboard" && BarState.popupScreen === bar.screenName
                 marked: ClipboardState.paused || !!ClipboardState.error
                 onClicked: bar.openPanel("clipboard", clipboardButton)
@@ -310,7 +313,7 @@ PanelWindow {
                 HoverHandler { id: bellTransit; margin: (bar.barHeight - bell.height) / 2 + 8 }
                 onHoveredChanged: if (hovered) BarState.previewNotifications(bar.screenName)
                 highlighted: BarState.popup === "notifications" && BarState.popupScreen === bar.screenName
-                symbol: BarState.dnd ? "bell-muted" : "bell"; hint: BarState.dnd ? "Не беспокоить · уведомления и история" : "Уведомления и история"
+                symbol: BarState.dnd ? "bell-muted" : "bell"; hint: BarState.dnd ? "Do not disturb · notifications and history" : "Notifications and history"
                 marked: BarState.notifications.length > 0
                 onClicked: bar.openPanel("notifications", bell)
             }
@@ -325,7 +328,7 @@ PanelWindow {
                 HoverHandler { id: statusTransit; margin: (bar.barHeight - statusButton.height) / 2 }
                 width: Math.max(36, statusIndicators.implicitWidth + 18); height: 30
                 hoverEnabled: true; focusPolicy: Qt.StrongFocus; padding: 0
-                Accessible.name: "Быстрые настройки" + (networkVisible ? " · " + Session.networkStatus.label : "")
+                Accessible.name: "Quick settings" + (networkVisible ? " · " + Session.networkStatus.label : "")
                     + (bluetoothVisible ? " · " + Session.bluetoothDescription : "")
                     + (audioVisible ? " · " + Session.audioStatus.label : "")
                     + (batteryVisible ? " · " + Session.batteryDescription : "")

@@ -72,7 +72,10 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     readonly property string targetScreen: Quickshell.screens.find(s => s.name === WidgetState.values.screen)?.name || (Quickshell.screens.length ? Quickshell.screens[0].name : "")
-    readonly property var monitor: modelData ? Hyprland.monitorFor(modelData) : null
+    // Looked up in the live Hyprland.monitors list, not with Hyprland.monitorFor(): on a hot-plugged screen monitorFor()
+    // can run before Hyprland reports that screen, return null once and never look again (the bar then sat on
+    // workspace 1 forever). The list updates itself. (Claude for Foster, 2026-11-26)
+    readonly property var monitor: modelData ? Hyprland.monitors.values.find(m => m.name === modelData.name) ?? null : null
     readonly property bool fullscreen: !!monitor && !!monitor.activeWorkspace && monitor.activeWorkspace.hasFullscreen
     readonly property bool screenAwake: !monitor || monitor.lastIpcObject.dpmsStatus !== false
     readonly property bool allowed: CompanionState.enabled && CompanionState.loaded && Session.loaded && !!modelData
@@ -90,7 +93,7 @@ PanelWindow {
     readonly property var context: ({music:music,charging:Session.batteryCharging,lowBattery:lowBattery,lively:CompanionState.lively})
     property var behavior: Logic.create(Date.now() % 4294967296)
     readonly property string activity: Motion.reduced ? "sit" : pressing ? "grabbed" : tossing ? toss.mode : airborne ? "fly" : away ? travel.walking ? "walk" : behavior.activity === "walk" ? "look" : behavior.activity : behavior.activity
-    readonly property string label: tossing ? "Играет" : away ? Travel.label(travel.mode) : Logic.labels()[activity] || "Рядом с тобой"
+    readonly property string label: tossing ? "Playing" : away ? Travel.label(travel.mode) : Logic.labels()[activity] || "Right beside you"
     property real gaitPhase: 0
     property real walkAmount: 0
     property real lastTick: 0

@@ -51,7 +51,7 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         Accessible.role: Accessible.Button
-        Accessible.name: root.group.name + (root.group.windows.length ? " · " + root.group.windows.length + " окон" : " · открыть")
+        Accessible.name: root.group.name + (root.group.windows.length ? " · " + root.group.windows.length + (root.group.windows.length === 1 ? " window" : " windows") : " · open")
         onClicked: event => {
             if (event.button === Qt.RightButton) root.menuRequested();
             else if (event.button === Qt.MiddleButton) DockState.launch(root.group.id);
